@@ -1,3 +1,3 @@
 # Local development only. Copy this file to .dev.vars and add a NEW key.
 # Never commit .dev.vars or put the key in frontend files.
-RESEND_API_KEY=re_4Equ3mfv_BPF9cHiwPsuGGhD6uu7dp7um
+RESEND_API_KEY=re_DKfP6rfa_Df2jmerQi8n51HaJ7RitqJt1
