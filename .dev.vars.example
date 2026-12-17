@@ -1,8 +1,0 @@
-# Copy to .dev.vars for local testing. Never commit the real .dev.vars file.
-# Use a NEW Resend Sending Access key scoped to your verified sender domain.
-RESEND_API_KEY=re_your_new_sending_only_key
-RESEND_FROM=Dispatch <hello@your-verified-domain.com>
-
-# Turnstile site key is public, secret key must remain server-side.
-TURNSTILE_SITE_KEY=your_turnstile_site_key
-TURNSTILE_SECRET_KEY=your_turnstile_secret_key
