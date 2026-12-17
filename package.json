@@ -1,13 +1,13 @@
 {
   "name": "resend-patch",
   "private": true,
-  "version": "4.2.0",
+  "version": "4.3.0",
   "type": "module",
-  "description": "A polished, responsive public message form delivered through a published Resend email template on Cloudflare Pages",
+  "description": "A public message form with a secure Resend webhook receiver and local webhook management tools on Cloudflare Pages",
   "scripts": {
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public",
-    "check": "node --check public/app.js && node --check functions/api/contact.js"
+    "check": "node --check public/app.js && node --check public/webhooks.js && node --check functions/api/contact.js && node --check functions/api/webhooks/resend.js && node --check functions/api/webhooks/status.js"
   },
   "devDependencies": {
     "wrangler": "^4.45.0"

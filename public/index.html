@@ -24,9 +24,13 @@
         </span>
         <span class="brand-wordmark">RESEND <span>PATCH</span></span>
       </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link is-active" href="#message" data-view-link="message" aria-current="page">Message</a>
+        <a class="nav-link" href="#webhooks" data-view-link="webhooks">Webhooks</a>
+      </nav>
     </header>
 
-    <main class="main-layout">
+    <main class="main-layout" id="message-view">
       <section class="intro-panel" aria-labelledby="page-title">
         <h1 id="page-title">Send a<br>message<span class="title-period">.</span></h1>
       </section>
@@ -131,6 +135,103 @@
       </section>
     </main>
 
+    <main class="webhooks-view" id="webhooks-view" hidden>
+      <section class="webhooks-heading" aria-labelledby="webhooks-title">
+        <div class="section-kicker">RESEND INTEGRATION</div>
+        <h1 id="webhooks-title">Webhooks<span class="title-period">.</span></h1>
+        <p>Receive verified email events from Resend and manage webhook deliveries without exposing your API key in the browser.</p>
+      </section>
+
+      <section class="webhook-status-card" aria-label="Webhook receiver status">
+        <div class="webhook-status-main">
+          <div class="webhook-status-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2L19 6v5.1c0 4.6-2.9 8.1-7 9.8-4.1-1.7-7-5.2-7-9.8V6l7-2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.7 12.1 2.1 2.1 4.6-4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="webhook-status-copy">
+            <div class="webhook-status-title-row">
+              <h2>Webhook receiver</h2>
+              <span class="status-pill status-pending" id="webhook-status-pill">Checking</span>
+            </div>
+            <p id="webhook-status-text">Checking whether the signing secret is configured.</p>
+          </div>
+        </div>
+        <div class="webhook-endpoint-block">
+          <label for="webhook-endpoint">ENDPOINT URL</label>
+          <div class="endpoint-control">
+            <code id="webhook-endpoint">https://resend-patch.pages.dev/api/webhooks/resend</code>
+            <button type="button" class="copy-endpoint-button" id="copy-endpoint-button" aria-label="Copy webhook endpoint">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M12 6V4.8A1.8 1.8 0 0 0 10.2 3H5.8A1.8 1.8 0 0 0 4 4.8v8.4A1.8 1.8 0 0 0 5.8 15H7" stroke="currentColor" stroke-width="1.4"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <p class="endpoint-help">Use this URL when creating your Resend webhook. Requests are verified against the signing secret before they are accepted.</p>
+        </div>
+      </section>
+
+      <section class="webhook-content-grid">
+        <article class="webhook-panel event-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">SUBSCRIPTIONS</div>
+              <h2>Supported events</h2>
+            </div>
+            <span class="count-tag">9 events</span>
+          </div>
+          <p class="panel-description">The setup script subscribes to these email events by default. You can change the selection when managing the webhook.</p>
+          <div class="event-list">
+            <span class="event-chip"><i class="event-dot sent"></i>email.sent</span>
+            <span class="event-chip"><i class="event-dot delivered"></i>email.delivered</span>
+            <span class="event-chip"><i class="event-dot delayed"></i>email.delivery_delayed</span>
+            <span class="event-chip"><i class="event-dot bounced"></i>email.bounced</span>
+            <span class="event-chip"><i class="event-dot complained"></i>email.complained</span>
+            <span class="event-chip"><i class="event-dot failed"></i>email.failed</span>
+            <span class="event-chip"><i class="event-dot opened"></i>email.opened</span>
+            <span class="event-chip"><i class="event-dot clicked"></i>email.clicked</span>
+            <span class="event-chip"><i class="event-dot received"></i>email.received</span>
+          </div>
+          <div class="panel-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.4"/><path d="M10 8.8v4.3M10 6.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>The receiver verifies the original request body and Svix signature. It does not expose message contents or recipient details on this public page.</span>
+          </div>
+        </article>
+
+        <article class="webhook-panel manage-panel">
+          <div class="section-kicker">LOCAL MANAGEMENT</div>
+          <h2>Manage your webhooks</h2>
+          <p class="panel-description">Resend account operations require Full Access. Run the manager locally so the key stays on your computer and never reaches this public website.</p>
+          <a class="download-manager-button" href="/manage-resend-webhooks.ps1" download>
+            <span class="download-button-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.8v9.1m0 0 3.4-3.4M10 11.9 6.6 8.5M3.5 14.3v1.9c0 .6.5 1.1 1.1 1.1h10.8c.6 0 1.1-.5 1.1-1.1v-1.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><strong>Download webhook manager</strong><small>PowerShell · Windows</small></span>
+            <svg class="download-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <div class="manager-capabilities">
+            <div><span class="capability-check">✓</span> Create and update endpoints</div>
+            <div><span class="capability-check">✓</span> Enable, disable and delete webhooks</div>
+            <div><span class="capability-check">✓</span> Rotate signing secrets</div>
+            <div><span class="capability-check">✓</span> Inspect events and delivery attempts</div>
+            <div><span class="capability-check">✓</span> Replay failed webhook events</div>
+          </div>
+          <a class="resend-dashboard-link" href="https://resend.com/webhooks" target="_blank" rel="noopener noreferrer">Open Resend Webhooks <span aria-hidden="true">↗</span></a>
+        </article>
+      </section>
+
+      <section class="webhook-setup-strip">
+        <div class="setup-number">01</div>
+        <div class="setup-copy">
+          <h2>Connect the endpoint</h2>
+          <p>Run the downloaded script and choose <strong>Set up this website</strong>. It creates or updates the Resend webhook and copies the signing secret for you.</p>
+        </div>
+        <div class="setup-number">02</div>
+        <div class="setup-copy">
+          <h2>Add the signing secret</h2>
+          <p>In Cloudflare Pages, add <code>RESEND_WEBHOOK_SECRET</code> as a Production secret, then redeploy. The receiver will reject unsigned or invalid requests.</p>
+        </div>
+      </section>
+      <p class="webhooks-footnote">Detailed event payloads, delivery attempts and replay results remain in your Resend account. This public page never displays private webhook payloads.</p>
+      <p class="webhook-copy-status" id="webhook-copy-status" role="status" aria-live="polite"></p>
+    </main>
+
   </div>
+  <script src="/webhooks.js" defer></script>
 </body>
 </html>

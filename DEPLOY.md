@@ -1,71 +1,87 @@
-# Resend Patch 4.2.0
+# Resend Patch 4.3.0
 
-A public contact form hosted on Cloudflare Pages. Visitors enter their email, an optional subject, and a plain-text message. Messages are delivered to `koirala57111@gmail.com` using your **published Resend email template**. The visitor email is set as `reply_to`.
+Resend Patch is a public contact form hosted on Cloudflare Pages. Visitors enter an email address, optional subject, and plain-text message. Messages are delivered to `koirala57111@gmail.com` using the published Resend template. The visitor email is set as `reply_to`.
 
-## Resend template integration
+## Existing email template
 
-The Pages Function sends the email with Resend's `template` request field. It no longer generates the message's email design inline. The code references the actual published Resend template ID returned by your setup script:
+The contact function uses the published Resend template ID:
 
 ```text
 326e09df-b67f-49b3-8b2b-ac0ced843c5f
 ```
 
-The template alias in Resend is `resend-patch-inbox-notification`. The backend uses the immutable template ID above to avoid ambiguity.
+The template alias is `resend-patch-inbox-notification`. Its variables are `SENDER_EMAIL`, `MESSAGE_SUBJECT`, and `MESSAGE_HTML`.
 
-The template must be **published**, not left as a draft. Its HTML must use these exact variables (triple braces):
+## Webhooks section
 
-```handlebars
-{{{SENDER_EMAIL}}}
-{{{MESSAGE_SUBJECT}}}
-{{{MESSAGE_HTML}}}
+The site now includes a **Webhooks** navigation section. It displays the receiver endpoint, checks whether the webhook signing secret is configured, lists the subscribed email events, and provides the local PowerShell manager.
+
+The receiver endpoint is:
+
+```text
+https://resend-patch.pages.dev/api/webhooks/resend
 ```
 
-Define the matching variables in Resend's template editor:
+Change the base hostname if you deploy to a different Pages hostname or custom domain. The page derives the displayed endpoint from the active site origin.
 
-- `SENDER_EMAIL` — string
-- `MESSAGE_SUBJECT` — string
-- `MESSAGE_HTML` — string
+### What the webhook receiver does
 
-`MESSAGE_HTML` is built on the server from the visitor's plain text. HTML-sensitive characters are escaped before line breaks are converted to `<br>` tags. This is safe to insert with triple braces.
+- Accepts POST requests from Resend at `/api/webhooks/resend`.
+- Reads the exact raw request body before parsing JSON.
+- Verifies the `svix-id`, `svix-timestamp`, and `svix-signature` headers using the Resend signing secret and HMAC-SHA256.
+- Rejects missing, invalid, or stale signatures.
+- Acknowledges valid events with HTTP 200.
+- Writes a minimal event type / timestamp receipt to Cloudflare function logs. It does not log recipient addresses, subjects, message bodies, or raw event payloads.
+- Does not expose event payloads or webhook-management operations through the public website.
 
-The form allows up to 1,800 characters because Resend template string variables have a 2,000-character limit; the server also checks the final escaped HTML variable length before sending.
+Detailed event records, delivery attempts, and replay actions remain accessible through the Resend account and the local PowerShell manager. No private Resend API key is ever sent to the browser.
 
-The Function sets these fields on every request:
+### Configure the webhook
 
-- From: `Resend Patch <onboarding@resend.dev>`
-- To: `koirala57111@gmail.com` (fixed server-side)
-- Reply-To: the visitor's validated email
-- Subject: the visitor's subject, or `New message through Resend Patch` if blank
-- Template ID: `326e09df-b67f-49b3-8b2b-ac0ced843c5f`
+1. Deploy the project to Cloudflare Pages.
+2. Open the site's **Webhooks** navigation section and copy the endpoint shown there.
+3. Download or run `scripts/Manage-ResendWebhooks.ps1` from a local Windows machine. It can create or update the webhook for this website.
+4. The script copies the signing secret to the clipboard after setup. In Cloudflare Pages → Settings → Variables and Secrets → Production, add an encrypted secret named `RESEND_WEBHOOK_SECRET` and paste the copied value.
+5. Redeploy the Pages project. Re-open the Webhooks section; the status should show **Configured**.
 
-The server overrides the sender and subject defaults in the template request but uses your published template for the actual email body and layout.
+The script prompts for a Resend Full Access API key through a secure input. It does not save the API key or signing secret to disk. It writes `scripts/resend-webhook-result.json` with only the webhook ID, endpoint, subscribed events, status, and update timestamp.
+
+To run from the project root in Windows PowerShell:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Manage-ResendWebhooks.ps1"
+```
+
+The script includes actions to:
+
+- Create/update the site's webhook.
+- List and retrieve webhooks.
+- Update endpoint, subscribed events, and enabled/disabled status.
+- Rotate a webhook signing secret.
+- List webhook events and retrieve a specific event.
+- List delivery attempts and replay an event.
+- Delete a webhook after explicit confirmation.
+
+Use a fresh Full Access key for the local manager. Do not put it in GitHub, website code, or Cloudflare Pages. The website's existing `RESEND_API_KEY` remains a separate Sending Access secret used only by the contact form.
+
+## Security architecture
+
+The public Webhooks page intentionally does not expose Resend's Full Access Webhooks API. Anyone can visit this site, so exposing list/update/delete/rotate/replay routes would let visitors control your Resend account. Those operations run locally in PowerShell instead.
+
+The webhook receiver uses only `RESEND_WEBHOOK_SECRET` to authenticate incoming Resend deliveries. The signing secret is not an API key and cannot manage your Resend account.
 
 ## Deploy
 
-The published template ID is already configured in `functions/api/contact.js`; no extra Cloudflare variable is needed for it.
-
-1. Upload the contents of this folder to the root of your GitHub repository.
+1. Replace the files in the GitHub repository with the contents of this project.
 2. Connect the repository to Cloudflare Pages.
 3. Use Framework preset **None**, no build command, and `public` as the build output directory.
-4. In Cloudflare Pages → Settings → Variables and Secrets, configure the Production secret `RESEND_API_KEY` with an active Resend Sending Access key.
-5. Ensure the Resend template alias above matches exactly and that the template is published.
-6. Trigger a new deployment.
+4. Keep the existing Production secret `RESEND_API_KEY` configured.
+5. To activate webhook receiving, add the Production secret `RESEND_WEBHOOK_SECRET` as described above.
+6. Trigger a new deployment after changing Cloudflare secrets.
 
-No additional Cloudflare environment variable is required for the template alias; it is set in the Pages Function source. No `.dev.vars.example` file is needed for GitHub-to-Cloudflare deployment.
+No KV, D1, Durable Object, or other storage binding is required. The project acknowledges verified events and keeps only minimal sanitized information in Cloudflare function logs; it does not maintain an event-history database.
 
-## If the template is not found
-
-The website will display a specific message if Resend returns a template-not-found response. Open Resend → Templates and confirm that the template with alias `resend-patch-inbox-notification` is published and has ID `326e09df-b67f-49b3-8b2b-ac0ced843c5f`. If you recreated the template and Resend gave it a different ID, update `TEMPLATE_ID` near the top of `functions/api/contact.js` and redeploy.
-
-## Security and abuse protection
-
-- The Resend API key is read only by the Cloudflare Pages Function and is never sent to the browser.
-- The recipient is fixed server-side to `koirala57111@gmail.com`.
-- The visitor email is validated and used as Reply-To, not forged as the sender.
-- Visitor text is HTML-escaped before it is inserted into the template.
-- The endpoint checks same-origin requests, validates input, includes a hidden honeypot, and applies a best-effort per-isolate rate limit of three messages per ten minutes. Add a Cloudflare WAF rate-limiting rule for `POST /api/contact` before sharing the public form widely.
-
-## Local checks
+## Checks
 
 ```bash
 npm run check
