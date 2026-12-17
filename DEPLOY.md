@@ -1,59 +1,68 @@
-# Resend Patch 4.0.0
+# Resend Patch 4.1.0
 
-A redesigned, responsive public contact form hosted on Cloudflare Pages. Visitors enter their email address, an optional subject, and a plain-text message. The server sends the message to `koirala57111@gmail.com`, with the visitor's email set as `reply_to` so you can reply directly.
+A public contact form hosted on Cloudflare Pages. Visitors enter their email, an optional subject, and a plain-text message. Messages are delivered to `koirala57111@gmail.com` using your **published Resend email template**. The visitor email is set as `reply_to`.
 
-## Interface update
+## Resend template integration
 
-Version 4.0.0 refreshes the entire public interface with a responsive two-column desktop layout, a compact mobile layout, higher-contrast controls, clearer focus and validation states, a message character counter, an accessible sending state, and a custom Resend Patch icon. The three-field form and `/api/contact` delivery contract remain unchanged.
+The Pages Function sends the email with Resend's `template` request field. It no longer generates the message's email design inline. The code references this published template alias:
 
-## Email behavior
+```text
+resend-patch-inbox-notification
+```
 
-- Fixed sender: `Resend Patch <onboarding@resend.dev>`
-- Fixed recipient: `koirala57111@gmail.com`
-- Visitor email: used as `reply_to`, not forged as the sender
-- Subject: optional; a default subject is used when blank
-- Message: plain text in the form; the server formats it as an HTML email
-- The API key is only read by the Cloudflare Pages Function and is never sent to the browser
+The template must be **published**, not left as a draft. Its HTML must use these exact variables (triple braces):
 
-The Resend shared testing sender can only deliver to the email address registered to your Resend account. For this test setup, the Resend account itself must use `koirala57111@gmail.com`. To send to other recipients, verify a domain you control in Resend and use a sender on that domain.
+```handlebars
+{{{SENDER_EMAIL}}}
+{{{MESSAGE_SUBJECT}}}
+{{{MESSAGE_HTML}}}
+```
 
-## GitHub and Cloudflare Pages
+Define the matching variables in Resend's template editor:
 
-1. Extract the ZIP and upload the contents of this folder to the root of a GitHub repository.
-2. In Cloudflare, open **Workers & Pages → Create → Pages → Connect to Git** and select the repository.
-3. Use these build settings:
-   - Framework preset: **None**
-   - Root directory: `/`
-   - Build command: leave blank
-   - Build output directory: `public`
-4. Open the Pages project → **Settings → Variables and Secrets**.
-5. Add a Production secret:
-   - Type: **Secret / Encrypt**
-   - Name: `RESEND_API_KEY`
-   - Value: paste a current, active Resend Sending Access key
-6. Save and trigger a new deployment. Cloudflare applies variable changes to Pages Functions on the next deployment.
+- `SENDER_EMAIL` — string
+- `MESSAGE_SUBJECT` — string
+- `MESSAGE_HTML` — string
 
-No custom domain, Turnstile widget, sender variable, admin account, login, or session secret is required for this testing version.
+`MESSAGE_HTML` is built on the server from the visitor's plain text. HTML-sensitive characters are escaped before line breaks are converted to `<br>` tags. This is safe to insert with triple braces.
 
-## Troubleshooting `401 — API key is invalid`
+The form allows up to 1,800 characters because Resend template string variables have a 2,000-character limit; the server also checks the final escaped HTML variable length before sending.
 
-This response comes from Resend, not the browser form. It means Resend did not accept the credential used by the Function. Check all of the following:
+The Function sets these fields on every request:
 
-- In Resend, open **API Keys** and create a new **Sending Access** key if the previous key was deleted, revoked, inactive, or exposed.
-- In Cloudflare, edit the **Production** environment secret for the Pages project that serves the live site.
-- The secret name must be exactly `RESEND_API_KEY` (case-sensitive).
-- The secret value must be only the key beginning with `re_`. Do not include `Bearer`, quotation marks, spaces, or the variable name.
-- Save the secret and trigger a fresh production deployment. A saved secret does not update a deployment that is already running.
-- Make sure you are changing the same Cloudflare Pages project and production environment used by the website URL.
+- From: `Resend Patch <onboarding@resend.dev>`
+- To: `koirala57111@gmail.com` (fixed server-side)
+- Reply-To: the visitor's validated email
+- Subject: the visitor's subject, or `New message through Resend Patch` if blank
+- Template: `resend-patch-inbox-notification`
 
-The Function trims surrounding whitespace and tolerates an accidental `Bearer ` prefix or matching outer quotes, but the stored value should still be the plain API key.
+The server overrides the sender and subject defaults in the template request but uses your published template for the actual email body and layout.
 
-This repository does not need a `.dev.vars.example` file for GitHub-to-Cloudflare deployment. The live site reads `RESEND_API_KEY` from the Cloudflare Pages Production secret. Never commit `.dev.vars` or a real API key to GitHub. If a real key was ever committed, revoke it in Resend and replace it.
+## Deploy
 
-## Other Resend testing restriction
+1. Upload the contents of this folder to the root of your GitHub repository.
+2. Connect the repository to Cloudflare Pages.
+3. Use Framework preset **None**, no build command, and `public` as the build output directory.
+4. In Cloudflare Pages → Settings → Variables and Secrets, configure the Production secret `RESEND_API_KEY` with an active Resend Sending Access key.
+5. Ensure the Resend template alias above matches exactly and that the template is published.
+6. Trigger a new deployment.
 
-A `403` message about testing emails means the `onboarding@resend.dev` sender can only deliver to the email address registered to the Resend account. Confirm that account email is `koirala57111@gmail.com`. Sending to other recipients requires a verified sender domain.
+No additional Cloudflare environment variable is required for the template alias; it is set in the Pages Function source. No `.dev.vars.example` file is needed for GitHub-to-Cloudflare deployment.
 
-## Abuse protection
+## If the template is not found
 
-The endpoint checks same-origin requests, validates input, includes a hidden honeypot field, and applies a best-effort per-isolate limit of three messages per ten minutes. This in-memory limit is not globally consistent across Cloudflare isolates. Add a Cloudflare WAF rate-limiting rule for `POST /api/contact` before sharing the public form widely.
+The website will display a specific message if Resend returns a template-not-found response. Open Resend → Templates and check the template alias. It must be exactly `resend-patch-inbox-notification`. Publish the template after editing it. If you chose a different alias, update `TEMPLATE_ID` near the top of `functions/api/contact.js` to that exact alias and redeploy.
+
+## Security and abuse protection
+
+- The Resend API key is read only by the Cloudflare Pages Function and is never sent to the browser.
+- The recipient is fixed server-side to `koirala57111@gmail.com`.
+- The visitor email is validated and used as Reply-To, not forged as the sender.
+- Visitor text is HTML-escaped before it is inserted into the template.
+- The endpoint checks same-origin requests, validates input, includes a hidden honeypot, and applies a best-effort per-isolate rate limit of three messages per ten minutes. Add a Cloudflare WAF rate-limiting rule for `POST /api/contact` before sharing the public form widely.
+
+## Local checks
+
+```bash
+npm run check
+```

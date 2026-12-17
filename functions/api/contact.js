@@ -1,8 +1,14 @@
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const OWNER_EMAIL = "koirala57111@gmail.com";
 const SENDER = "Resend Patch <onboarding@resend.dev>";
+// This is the alias requested when the Resend Patch inbox template was created.
+// Resend accepts a published template alias in template.id.
+const TEMPLATE_ID = "resend-patch-inbox-notification";
 const MAX_BODY_BYTES = 12_000;
-const MAX_MESSAGE_CHARS = 6_000;
+// Resend template string variables are limited to 2,000 characters. The
+// rendered/escaped message is checked separately before sending.
+const MAX_MESSAGE_CHARS = 1_800;
+const MAX_TEMPLATE_VARIABLE_CHARS = 1_950;
 const MAX_SUBJECT_CHARS = 160;
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
@@ -117,14 +123,16 @@ function validate(body) {
   }
   if (!message) throw new Error("Write a message before sending.");
   if (message.length > MAX_MESSAGE_CHARS) {
-    throw new Error("Your message is too long. Please keep it under 6,000 characters.");
+    throw new Error(`Your message is too long. Please keep it under ${MAX_MESSAGE_CHARS.toLocaleString("en-US")} characters.`);
   }
 
-  const subject = subjectInput || "New message from Resend Patch";
-  const safeEmail = escapeHtml(email);
-  const safeMessage = escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>");
-  const text = `New message from Resend Patch\n\nFrom: ${email}\n\n${message}`;
-  const html = `<!doctype html><html><body style="margin:0;padding:32px 18px;background:#eef1f4;font-family:Arial,Helvetica,sans-serif;color:#192633"><div style="max-width:640px;margin:0 auto;padding:30px;background:#ffffff;border:1px solid #dce2e7;border-radius:12px"><p style="margin:0 0 24px;font-size:14px;font-weight:700;letter-spacing:1px;color:#26394b">RESEND PATCH</p><p style="margin:0 0 7px;font-size:13px;color:#5d6b79">FROM</p><p style="margin:0 0 24px;font-size:16px"><a href="mailto:${safeEmail}" style="color:#26394b;text-decoration:underline">${safeEmail}</a></p><div style="height:1px;background:#e3e8ec;margin:0 0 24px"></div><div style="font-size:16px;line-height:1.75;overflow-wrap:anywhere">${safeMessage}</div></div></body></html>`;
+  const subject = subjectInput || "New message through Resend Patch";
+  // The published Resend template inserts MESSAGE_HTML with triple braces.
+  // Escape the visitor's text first, then convert line breaks to safe <br> tags.
+  const messageHtml = escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>");
+  if (messageHtml.length > MAX_TEMPLATE_VARIABLE_CHARS) {
+    throw new Error("Your message contains many characters that need extra formatting. Please shorten it slightly and try again.");
+  }
 
   return {
     spam: false,
@@ -133,8 +141,14 @@ function validate(body) {
       to: [OWNER_EMAIL],
       reply_to: email,
       subject,
-      text,
-      html
+      template: {
+        id: TEMPLATE_ID,
+        variables: {
+          SENDER_EMAIL: email,
+          MESSAGE_SUBJECT: escapeHtml(subject),
+          MESSAGE_HTML: messageHtml
+        }
+      }
     }
   };
 }
@@ -154,6 +168,14 @@ function explainResendError(status, result) {
 
   if (status === 403 && combined.includes("domain is not verified")) {
     return "Resend requires a verified sending domain for this sender. Check the sender domain in your Resend dashboard.";
+  }
+
+  if (status === 404 || combined.includes("template not found") || combined.includes("template does not exist")) {
+    return `Resend could not find the published email template "${TEMPLATE_ID}". In Resend, open Templates, confirm that this exact alias is assigned to your template, and publish it.`;
+  }
+
+  if (status === 422 && (combined.includes("template") || combined.includes("variable"))) {
+    return "Resend found the template but could not render it. Check that it is published and that its variables are named exactly SENDER_EMAIL, MESSAGE_SUBJECT, and MESSAGE_HTML. Use triple braces ({{{VARIABLE_NAME}}}) in the template.";
   }
 
   if (status === 429) {

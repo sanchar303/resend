@@ -56,8 +56,8 @@
   function updateCharacterCount() {
     const length = messageInput.value.length;
     characterCount.textContent = length.toLocaleString("en-US");
-    characterCountWrap.classList.toggle("is-near-limit", length >= 5400 && length < 6000);
-    characterCountWrap.classList.toggle("is-at-limit", length >= 6000);
+    characterCountWrap.classList.toggle("is-near-limit", length >= 1600 && length < 1800);
+    characterCountWrap.classList.toggle("is-at-limit", length >= 1800);
   }
 
   emailInput.addEventListener("input", () => {
@@ -96,8 +96,8 @@
       return false;
     }
 
-    if (message.length > 6000) {
-      setFieldError(messageInput, "Keep your message under 6,000 characters.");
+    if (message.length > 1800) {
+      setFieldError(messageInput, "Keep your message under 1,800 characters.");
       messageInput.focus();
       return false;
     }

@@ -1,9 +1,9 @@
 {
   "name": "resend-patch",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "type": "module",
-  "description": "A polished, responsive public message form delivered through Resend on Cloudflare Pages",
+  "description": "A polished, responsive public message form delivered through a published Resend email template on Cloudflare Pages",
   "scripts": {
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public",
