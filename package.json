@@ -1,13 +1,14 @@
 {
   "name": "resend-patch",
   "private": true,
-  "version": "4.4.0",
+  "version": "5.0.1",
   "type": "module",
-  "description": "Public Resend contact form, signed webhook receiver, and local webhook management utility for Cloudflare Pages",
+  "description": "Public Resend contact form with private browser-based account management on Cloudflare Pages",
   "scripts": {
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public",
-    "check": "node --check public/app.js && node --check public/webhooks.js && node --check functions/api/contact.js && node --check functions/api/webhooks/resend.js && node --check functions/api/webhooks/status.js"
+    "check": "node --check public/app.js && node --check public/webhooks.js && node --check public/manage/manage.js && node --check functions/api/contact.js && node --check functions/api/webhooks/resend.js && node --check functions/api/webhooks/status.js && node --check \"functions/api/admin/resend/[[path]].js\"",
+    "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.45.0"

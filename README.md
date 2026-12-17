@@ -1,6 +1,18 @@
-# Resend Patch
+# Resend Patch 5.0.0
 
-A public message form powered by Resend and Cloudflare Pages, with a signed Resend webhook receiver and a local PowerShell administration utility.
+Resend Patch is a public contact form and a private browser-based Resend account workspace, hosted on Cloudflare Pages.
+
+## Two areas, one website
+
+### Public message form
+
+Visitors can send a message by entering their email address, an optional subject, and plain-text message. No account is required. The message is sent to `koirala57111@gmail.com` using the published Resend template `326e09df-b67f-49b3-8b2b-ac0ced843c5f`, and the visitor's address is set as `reply_to`.
+
+### Private management workspace
+
+Open `/manage/` and authenticate with Cloudflare Access One-time PIN. The allow policy is restricted to `koirala57111@gmail.com`. The public form remains open; only account administration requires authentication. There is no app-specific sign-up or password.
+
+The workspace includes Emails, Inboxes, Webhooks, Logs, Templates, Automations, Audiences (via Segments), Contacts, Broadcasts and Events. It also includes an API request composer for nested resource actions.
 
 ## Repository structure
 
@@ -8,21 +20,28 @@ A public message form powered by Resend and Cloudflare Pages, with a signed Rese
 resend-patch/
 ├── functions/
 │   └── api/
+│       ├── admin/
+│       │   └── resend/
+│       │       └── [[path]].js
 │       ├── contact.js
 │       └── webhooks/
 │           ├── resend.js
 │           └── status.js
 ├── public/
+│   ├── manage/
+│   │   ├── index.html
+│   │   ├── manage.css
+│   │   └── manage.js
 │   ├── _headers
 │   ├── app.js
 │   ├── icon.svg
 │   ├── index.html
 │   ├── styles.css
 │   └── webhooks.js
-├── scripts/
-│   └── Manage-ResendWebhooks.ps1
 ├── templates/
 │   └── inbox-notification.html
+├── tests/
+│   └── admin-proxy.test.mjs
 ├── .gitignore
 ├── DEPLOY.md
 ├── package.json
@@ -30,49 +49,74 @@ resend-patch/
 └── wrangler.toml
 ```
 
-The PowerShell manager is intentionally in the repository-root `scripts/` folder, **not** in `public/`. Cloudflare Pages publishes only `public/`, so administrative scripts and the local email-template source are not served to visitors.
-
-## Features
-
-- Public contact form with email, optional subject, and plain-text message.
-- Sends through the published Resend template ID `326e09df-b67f-49b3-8b2b-ac0ced843c5f`.
-- Fixed recipient: `koirala57111@gmail.com`.
-- Visitor address is used as `Reply-To`.
-- Message and Webhooks navigation sections.
-- Signed Resend webhook receiver at `/api/webhooks/resend`.
-- HMAC-SHA256 verification using Svix headers and the original raw body.
-- Local PowerShell manager for webhook creation, updates, inspection, signing-secret rotation, event attempts, replay, and deletion.
-- No Resend Full Access key or webhook signing secret in browser code or the public directory.
+There is no PowerShell management utility in this repository. Webhook management, event logs, inboxes, emails, templates, segments, contacts, broadcasts, automations and events are managed from the browser at `/manage/`.
 
 ## Cloudflare Pages
 
-- Framework preset: None
-- Build command: empty
+- Framework preset: **None**
+- Build command: `exit 0`
 - Build output directory: `public`
 
-Production secrets:
+Cloudflare recommends `exit 0` for static HTML projects that use Pages Functions.
+- Git integration: connect this repository to your production branch
 
-- `RESEND_API_KEY` — Resend Sending Access key used by the public contact form.
-- `RESEND_WEBHOOK_SECRET` — signing secret returned by Resend when the webhook is created or rotated.
+The `functions/` directory is deployed as Pages Functions.
 
-## Local webhook management
+## Production configuration
 
-Run from the repository root in Windows PowerShell:
+Configure these in Cloudflare Pages → Settings → Variables and Secrets. Never commit real values to GitHub.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Manage-ResendWebhooks.ps1"
+| Name | Type | Purpose |
+|---|---|---|
+| `RESEND_API_KEY` | Secret | Sending Access key used by the public message form |
+| `RESEND_ADMIN_API_KEY` | Secret | Separate Full Access key used only by the private management proxy |
+| `RESEND_WEBHOOK_SECRET` | Secret | Svix signing secret for incoming webhook verification |
+| `CF_ACCESS_TEAM_DOMAIN` | Variable | Cloudflare Access team domain, without `https://` |
+| `CF_ACCESS_AUD` | Variable | Access application's AUD tag |
+
+## Access protection
+
+Protect `/manage/` and `/api/admin/*` with Cloudflare Access. Allow only `koirala57111@gmail.com` and enable One-time PIN. The management Pages Function also verifies the Access JWT signature, issuer, audience, expiration and owner email before forwarding any request to Resend.
+
+Keep the following paths public so visitors can submit the form and Resend can deliver signed webhook events:
+
+```text
+/
+/styles.css
+/app.js
+/webhooks.js
+/icon.svg
+/api/contact
+/api/webhooks/resend
+/api/webhooks/status
 ```
 
-Choose **1. Set up this website** to create or update the webhook. The script prompts for a Resend Full Access key using secure input and copies the signing secret to the clipboard. It does not save either secret to disk. Only non-secret webhook metadata is written to `scripts/resend-webhook-result.json`, which is ignored by Git.
+Do not make `/manage/`, `/manage/*` or `/api/admin/*` public. Follow the Pages-specific `pages.dev` Access instructions in `DEPLOY.md`; Cloudflare documents that `pages.dev` domains require a Pages-specific procedure.
 
-When setting up an existing webhook, the manager rotates its signing secret. After doing so, replace the Cloudflare `RESEND_WEBHOOK_SECRET` value and redeploy. Do not rotate the secret unless you are ready to update Cloudflare as well.
+## Resend template
 
-## Email template source
+The published contact-notification template is:
 
-`templates/inbox-notification.html` is the local source copy of the published Resend email template. The live published version is managed in Resend. The Cloudflare contact function uses the fixed published template ID above and passes `SENDER_EMAIL`, `MESSAGE_SUBJECT`, and `MESSAGE_HTML`.
+```text
+Name: Resend Patch - Inbox Notification
+Alias: resend-patch-inbox-notification
+ID: 326e09df-b67f-49b3-8b2b-ac0ced843c5f
+Variables: SENDER_EMAIL, MESSAGE_SUBJECT, MESSAGE_HTML
+```
 
-## Checks
+## API proxy
+
+The browser calls `/api/admin/resend/*`. The Pages Function uses `RESEND_ADMIN_API_KEY` server-side, restricts resource roots and methods, requires a valid Cloudflare Access JWT, and returns `Cache-Control: no-store`. It never returns the API key to the browser.
+
+The Audiences navigation item uses `/segments`, since Resend deprecates the older Audiences API. Inbox management operations generally require Full Access.
+
+## Webhook receiver
+
+`POST /api/webhooks/resend` validates the exact raw body and Svix headers using `RESEND_WEBHOOK_SECRET`. Invalid or stale signatures are rejected. Valid events are acknowledged and only minimal event metadata is logged; there is no persistent event-history database in this version.
+
+## Development checks
 
 ```bash
 npm run check
+npm test
 ```

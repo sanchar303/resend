@@ -27,6 +27,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link is-active" href="#message" data-view-link="message" aria-current="page">Message</a>
         <a class="nav-link" href="#webhooks" data-view-link="webhooks">Webhooks</a>
+        <a class="nav-link" href="/manage/">Manage</a>
       </nav>
     </header>
 
@@ -139,7 +140,7 @@
       <section class="webhooks-heading" aria-labelledby="webhooks-title">
         <div class="section-kicker">RESEND INTEGRATION</div>
         <h1 id="webhooks-title">Webhooks<span class="title-period">.</span></h1>
-        <p>Receive verified email events from Resend and manage webhook deliveries without exposing your API key in the browser.</p>
+        <p>Receive verified Resend events. Manage endpoints, delivery history and account resources in your private workspace.</p>
       </section>
 
       <section class="webhook-status-card" aria-label="Webhook receiver status">
@@ -196,45 +197,33 @@
         </article>
 
         <article class="webhook-panel manage-panel">
-          <div class="section-kicker">LOCAL MANAGEMENT</div>
-          <h2>Manage your webhooks</h2>
-          <p class="panel-description">Resend account operations require Full Access. Run the manager locally so the key stays on your computer and never reaches this public website.</p>
-          <div class="manager-command-card">
-            <div class="manager-command-heading">
-              <span class="download-button-icon" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5h12M4 10h8M4 14.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m13 12 3 2.5-3 2.5" stroke="#D6AD78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-              <span><strong>Run the local webhook manager</strong><small>Windows PowerShell · stored in the repository's scripts folder</small></span>
-            </div>
-            <div class="manager-command-row">
-              <code id="manager-command">powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Manage-ResendWebhooks.ps1"</code>
-              <button type="button" id="copy-manager-command" class="copy-manager-command">Copy</button>
-            </div>
-          </div>
+          <div class="section-kicker">PRIVATE WORKSPACE</div>
+          <h2>Manage your Resend account</h2>
+          <p class="panel-description">Open the private management workspace to manage webhooks, email activity, inboxes, templates, logs, automations and audiences.</p>
           <div class="manager-capabilities">
-            <div><span class="capability-check">✓</span> Create and update endpoints</div>
-            <div><span class="capability-check">✓</span> Enable, disable and delete webhooks</div>
-            <div><span class="capability-check">✓</span> Rotate signing secrets</div>
-            <div><span class="capability-check">✓</span> Inspect events and delivery attempts</div>
-            <div><span class="capability-check">✓</span> Replay failed webhook events</div>
+            <div><span class="capability-check">✓</span> Create, update and inspect webhooks</div>
+            <div><span class="capability-check">✓</span> Review emails, logs and inbox threads</div>
+            <div><span class="capability-check">✓</span> Create and publish templates</div>
+            <div><span class="capability-check">✓</span> Manage contacts, segments and broadcasts</div>
+            <div><span class="capability-check">✓</span> Configure automations and events</div>
           </div>
-          <a class="resend-dashboard-link" href="https://resend.com/webhooks" target="_blank" rel="noopener noreferrer">Open Resend Webhooks <span aria-hidden="true">↗</span></a>
+          <a class="resend-dashboard-link" href="/manage/">Open management workspace <span aria-hidden="true">→</span></a>
         </article>
       </section>
 
       <section class="webhook-setup-strip">
         <div class="setup-number">01</div>
         <div class="setup-copy">
-          <h2>Connect the endpoint</h2>
-          <p>From the repository root, run <code>scripts/Manage-ResendWebhooks.ps1</code> in PowerShell and choose <strong>Set up this website</strong>. It creates or updates the Resend webhook.</p>
+          <h2>Webhook endpoint</h2>
+          <p>Copy the endpoint above and create or update its subscription from the private management workspace.</p>
         </div>
         <div class="setup-number">02</div>
         <div class="setup-copy">
-          <h2>Add the signing secret</h2>
-          <p>In Cloudflare Pages, add <code>RESEND_WEBHOOK_SECRET</code> as a Production secret, then redeploy. The receiver will reject unsigned or invalid requests.</p>
+          <h2>Verified delivery</h2>
+          <p>Incoming events are accepted only after the raw payload passes Resend's signing-secret verification.</p>
         </div>
       </section>
-      <p class="webhooks-footnote">Detailed event payloads, delivery attempts and replay results remain in your Resend account. This public page never displays private webhook payloads.</p>
+      <p class="webhooks-footnote">Account data and management actions are available only in the owner-protected workspace.</p>
       <p class="webhook-copy-status" id="webhook-copy-status" role="status" aria-live="polite"></p>
     </main>
 

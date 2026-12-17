@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17283d">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Private Resend account management for Resend Patch.">
+  <title>Manage · Resend Patch</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="stylesheet" href="/manage/manage.css">
+  <script src="/manage/manage.js" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="Resend Patch home">
+        <span class="brand-icon">R</span>
+        <span class="brand-name">RESEND <b>PATCH</b></span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Resend resources">
+        <button class="nav-item is-active" data-section="overview"><span class="nav-icon">▦</span>Overview</button>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">MESSAGING</div>
+        <button class="nav-item" data-section="emails"><span class="nav-icon">✉</span>Emails</button>
+        <button class="nav-item" data-section="inboxes"><span class="nav-icon">▤</span>Inboxes</button>
+        <button class="nav-item" data-section="templates"><span class="nav-icon">▧</span>Templates</button>
+        <button class="nav-item" data-section="webhooks"><span class="nav-icon">⌘</span>Webhooks</button>
+        <button class="nav-item" data-section="logs"><span class="nav-icon">≡</span>Logs</button>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">AUDIENCE</div>
+        <button class="nav-item" data-section="audiences"><span class="nav-icon">◉</span>Audiences</button>
+        <button class="nav-item" data-section="contacts"><span class="nav-icon">♙</span>Contacts</button>
+        <button class="nav-item" data-section="broadcasts"><span class="nav-icon">◫</span>Broadcasts</button>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">AUTOMATION</div>
+        <button class="nav-item" data-section="automations"><span class="nav-icon">⤳</span>Automations</button>
+        <button class="nav-item" data-section="events"><span class="nav-icon">◷</span>Events</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="secure-indicator"><span></span>Private workspace</div>
+        <a class="back-link" href="/">← Back to message form</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumbs"><a href="/">Resend Patch</a><span>/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="connection-pill" id="connection-pill"><i></i><span>Connecting</span></span>
+          <span class="account-chip"><span class="avatar">S</span><span>Owner</span></span>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow" id="section-eyebrow">ACCOUNT</div>
+            <h1 id="section-title">Overview</h1>
+            <p id="section-description">Your Resend account, from one place.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button button-secondary" id="api-request-open">API request</button>
+            <button class="button button-secondary" id="refresh-button">↻ <span>Refresh</span></button>
+            <button class="button button-primary" id="new-button" hidden>+ <span id="new-button-label">New</span></button>
+          </div>
+        </section>
+
+        <div class="notice" id="notice" role="status" hidden></div>
+
+        <section class="overview-grid" id="overview-grid">
+          <article class="stat-card"><span class="stat-label">Recent emails</span><strong id="stat-emails">—</strong><span class="stat-foot">Latest account activity</span></article>
+          <article class="stat-card"><span class="stat-label">Templates</span><strong id="stat-templates">—</strong><span class="stat-foot">Saved email designs</span></article>
+          <article class="stat-card"><span class="stat-label">Webhooks</span><strong id="stat-webhooks">—</strong><span class="stat-foot">Event destinations</span></article>
+          <article class="stat-card"><span class="stat-label">Automations</span><strong id="stat-automations">—</strong><span class="stat-foot">Configured workflows</span></article>
+        </section>
+
+        <section class="overview-lower" id="overview-lower">
+          <article class="panel overview-panel">
+            <div class="panel-title-row"><div><div class="eyebrow">ACTIVITY</div><h2>Recent emails</h2></div><button class="text-button" data-jump="emails">View all →</button></div>
+            <div id="overview-emails" class="mini-list"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+          </article>
+          <article class="panel overview-panel">
+            <div class="panel-title-row"><div><div class="eyebrow">ACCOUNT</div><h2>Quick access</h2></div></div>
+            <div class="quick-links">
+              <button data-jump="webhooks">Manage webhooks <span>→</span></button>
+              <button data-jump="templates">Edit templates <span>→</span></button>
+              <button data-jump="audiences">Manage audiences <span>→</span></button>
+              <button data-jump="automations">View automations <span>→</span></button>
+            </div>
+          </article>
+        </section>
+
+        <section class="resource-panel" id="resource-panel" hidden>
+          <div class="resource-toolbar">
+            <div class="resource-context" id="resource-context">Resend resources</div>
+            <div class="resource-tools">
+              <input id="filter-input" type="search" placeholder="Filter this list" aria-label="Filter list">
+              <select id="page-size" aria-label="Items per page"><option value="20">20 rows</option><option value="50">50 rows</option><option value="100">100 rows</option></select>
+            </div>
+          </div>
+          <div class="table-wrap" id="table-wrap">
+            <table class="data-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
+          </div>
+          <div class="empty-state" id="empty-state" hidden>
+            <div class="empty-icon">⌁</div><h3>Nothing here yet</h3><p id="empty-description">No records were returned for this resource.</p>
+          </div>
+          <div class="table-footer"><span id="result-count">No records</span><div class="pagination"><button id="previous-page" disabled>Previous</button><button id="next-page" disabled>Next</button></div></div>
+        </section>
+
+        <section class="request-panel" id="request-panel" hidden>
+          <div class="panel-title-row"><div><div class="eyebrow">RESEND API</div><h2>Request composer</h2></div><button class="text-button" id="close-request">Close</button></div>
+          <p class="request-help">Use this for nested resources and actions. Examples: <code>/inboxes/{inbox_id}/threads</code>, <code>/webhooks/{webhook_id}/events</code>, <code>/automations/{automation_id}/runs</code>, <code>/templates/{template_id}/publish</code>, <code>/emails/{email_id}/cancel</code>.</p>
+          <form id="api-request-form">
+            <div class="request-line">
+              <label>Method<select id="request-method"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select></label>
+              <label class="path-label">Resend API path<input id="request-path" type="text" placeholder="/webhooks" required></label>
+              <button class="button button-primary run-request" type="submit">Run request</button>
+            </div>
+            <label class="body-label" id="body-label">JSON body <span>Optional for GET and DELETE</span><textarea id="request-body" spellcheck="false" rows="7" placeholder='{
+  "name": "Example"
+}'></textarea></label>
+          </form>
+          <div class="response-heading"><strong>Response</strong><span id="response-status">Not run</span></div>
+          <pre class="response-output" id="response-output">Request results will appear here.</pre>
+        </section>
+
+        <section class="detail-panel" id="detail-panel" hidden>
+          <div class="panel-title-row"><div><div class="eyebrow">RESOURCE DETAIL</div><h2 id="detail-title">Details</h2></div><button class="text-button" id="close-detail">Back to list</button></div>
+          <pre class="detail-json" id="detail-json"></pre>
+          <div class="detail-actions" id="detail-actions"></div>
+        </section>
+
+        <footer class="page-footer"><span>RESEND PATCH</span><span>Connected to Resend API</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="json-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><div><div class="eyebrow">RESEND API</div><h2 id="modal-title">Create resource</h2></div><button class="icon-button" id="modal-close" aria-label="Close">×</button></div>
+      <form id="modal-form">
+        <label>Method<select id="modal-method"><option>POST</option><option>PATCH</option><option>DELETE</option></select></label>
+        <label>API path<input id="modal-path" required></label>
+        <label>JSON body<textarea id="modal-json" rows="10" spellcheck="false" placeholder="{}"></textarea></label>
+        <div class="modal-actions"><button type="button" class="button button-secondary" id="modal-cancel">Cancel</button><button type="submit" class="button button-primary">Submit request</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

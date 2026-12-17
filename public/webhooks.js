@@ -7,8 +7,6 @@
   const endpointNode = document.querySelector("#webhook-endpoint");
   const copyButton = document.querySelector("#copy-endpoint-button");
   const copyStatus = document.querySelector("#webhook-copy-status");
-  const managerCommand = document.querySelector("#manager-command");
-  const copyManagerCommandButton = document.querySelector("#copy-manager-command");
   const statusPill = document.querySelector("#webhook-status-pill");
   const statusText = document.querySelector("#webhook-status-text");
 
@@ -67,21 +65,7 @@
     }, 1800);
   });
 
-  if (copyManagerCommandButton && managerCommand) {
-    copyManagerCommandButton.addEventListener("click", async () => {
-      const command = managerCommand.textContent.trim();
-      try {
-        await navigator.clipboard.writeText(command);
-        copyManagerCommandButton.textContent = "Copied";
-        copyStatus.textContent = "PowerShell command copied.";
-      } catch {
-        copyStatus.textContent = "Select the command above and copy it manually.";
-      }
-      window.setTimeout(() => {
-        copyManagerCommandButton.textContent = "Copy";
-      }, 1800);
-    });
-  }
+
 
   async function refreshStatus() {
     statusPill.className = "status-pill status-pending";

@@ -1525,7 +1525,7 @@ h1 {
   }
 }
 
-/* Local PowerShell manager command - no admin scripts are served publicly. */
+/* Private management workspace entry and resource links. */
 .manager-command-card {
   margin-top: 3px;
   padding: 13px;
