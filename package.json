@@ -1,9 +1,9 @@
 {
-  "name": "dispatch-public-email-studio",
+  "name": "resend-patch",
   "private": true,
-  "version": "2.1.0",
+  "version": "3.0.0",
   "type": "module",
-  "description": "Open-access Resend email studio for Cloudflare Pages",
+  "description": "A minimal contact form delivered through Resend on Cloudflare Pages",
   "scripts": {
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public"

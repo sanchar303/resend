@@ -1,70 +1,36 @@
-# Dispatch — Resend test email studio
+# Resend Patch
 
-A no-account, no-login Cloudflare Pages email studio. This simplified test deployment uses Resend's shared test sender and routes every message to Resend’s **`delivered@resend.dev`** test address. This simulates a successful delivery event; it does not send an actual message to a Gmail inbox. It does not need a custom domain or Turnstile configuration.
+A simple, public contact form hosted on Cloudflare Pages. Visitors enter their email address, an optional subject, and a message. The server sends the message to `koirala57111@gmail.com`; the visitor's address is set as `reply_to`, so you can reply directly.
 
-## What you need to know
+## Email behavior
 
-- The sender is fixed as `Dispatch <onboarding@resend.dev>`.
-- The recipient is fixed server-side as `delivered@resend.dev` (Resend test simulator).
-- This is Resend test-sender mode. It cannot send to arbitrary recipients. To send to other people, verify a domain in Resend and change the server-side sender/recipient policy.
-- The API key is never included in GitHub files or browser code.
-- Only single-email and small batch sending are exposed. Account history, metrics, attachments, cancellation, sharing, and other privileged endpoints are not exposed.
-- A basic per-IP in-memory throttle is included as a best-effort test safeguard. It is not durable or sufficient protection for a production public mail service.
+- Fixed sender: `Resend Patch <onboarding@resend.dev>`
+- Fixed recipient: `koirala57111@gmail.com`
+- Visitor email: used as `reply_to`, not as the actual `from` address
+- Subject: optional; a default subject is used when blank
+- Message: plain text input, formatted into an HTML email by the server
+- The Resend API key is only read by the Cloudflare Pages Function and is never sent to the browser.
 
-## 1. Upload to GitHub
+The Resend shared testing sender can only deliver to the email address associated with your Resend account. This setup will work only when `koirala57111@gmail.com` is the email address on that Resend account. To receive messages at another address or use a custom sender, verify a domain you control in Resend and update the server constants in `functions/api/contact.js`.
 
-Upload the contents of this folder to the repository root. Keep the `functions/` folder beside `public/`, `package.json`, and `wrangler.toml`.
+## GitHub and Cloudflare Pages
 
-```text
-repository/
-├── .dev.vars.example
-├── .gitignore
-├── DEPLOY.md
-├── package.json
-├── wrangler.toml
-├── functions/
-│   └── api/
-│       └── [[path]].js
-└── public/
-    ├── index.html
-    ├── app.js
-    ├── styles.css
-    └── _headers
-```
+1. Extract the ZIP and upload the contents of this folder to the root of a GitHub repository.
+2. In Cloudflare, open **Workers & Pages → Create → Pages → Connect to Git** and select the repository.
+3. Use these build settings:
+   - Framework preset: **None**
+   - Root directory: `/`
+   - Build command: leave blank
+   - Build output directory: `public`
+4. After the first deployment, open the Pages project settings and add one encrypted secret:
+   - Type: **Secret**
+   - Name: `RESEND_API_KEY`
+   - Value: a newly generated Resend **Sending Access** key
+5. Save and trigger a new deployment.
 
-## 2. Connect Cloudflare Pages
+No domain, Turnstile widget, sender variable, admin account, login, or session secret is required for this test setup.
 
-1. Open **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
-2. Select the GitHub repository.
-3. Framework preset: **None**.
-4. Root directory: `/`.
-5. Build command: leave blank.
-6. Build output directory: `public`.
-7. Save and deploy.
-
-Cloudflare Pages detects the root-level `functions/` directory automatically.
-
-## 3. Add one Cloudflare secret (required)
-
-Cloudflare must hold the Resend key as an encrypted secret. This cannot safely be skipped or committed to GitHub.
-
-After the Pages project has been created, open **Workers & Pages → your project → Settings → Variables and Secrets → Add**.
-
-- Type: **Secret**
-- Name: `RESEND_API_KEY`
-- Value: a fresh Resend **Sending access** API key
-
-Save it and trigger a new deployment. No sender variable, Turnstile key, admin password, session secret, or `.dev.vars` file is needed for GitHub deployment.
-
-Alternatively, with Wrangler already authenticated, run:
-
-```bash
-npx wrangler pages secret put RESEND_API_KEY --project-name dispatch-public-email-studio
-```
-
-Paste the new key when prompted.
-
-## 4. Local development (optional)
+## Local development (optional)
 
 Requires Node.js 20+.
 
@@ -73,18 +39,14 @@ npm install
 copy .dev.vars.example .dev.vars
 ```
 
-Edit `.dev.vars` and replace the placeholder with a fresh Resend Sending Access key, then run:
+Put a Resend Sending Access key in `.dev.vars`, then run:
 
 ```bash
 npm run dev
 ```
 
-Never commit `.dev.vars`; it is ignored by `.gitignore`.
+Never commit `.dev.vars` to GitHub.
 
-## Resend key safety
+## Public form protection
 
-Do not put an API key in `public/`, `app.js`, `index.html`, `wrangler.toml`, `.dev.vars.example`, or any committed file. A key pasted into chat or a public repository should be considered exposed and revoked. Use a restricted Sending Access key, not Full Access.
-
-## Test limitations
-
-Resend documents `delivered@resend.dev` as a test recipient for simulating successful delivery. It does not send a real email to Gmail. To send actual emails to `koirala57111@gmail.com` or other recipients, verify a domain in Resend, then update the sender and recipient policy in `functions/api/[[path]].js` and add proper public-service abuse controls.
+The endpoint checks same-origin requests, validates input, includes a hidden bot-trap field, and applies a best-effort per-IP limit of three messages per ten minutes per running isolate. This in-memory limit is not globally consistent across Cloudflare isolates. Before promoting the form or sharing it widely, configure a Cloudflare WAF rate-limiting rule for `POST /api/contact`.
