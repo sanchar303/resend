@@ -1,6 +1,5 @@
 .dev.vars
-.env
-.env.*
+.dev.vars.*
 !.dev.vars.example
 node_modules/
 .wrangler/
