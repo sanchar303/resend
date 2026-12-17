@@ -1,0 +1,14 @@
+{
+  "name": "dispatch-public-email-studio",
+  "private": true,
+  "version": "2.1.0",
+  "type": "module",
+  "description": "Open-access Resend email studio for Cloudflare Pages",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public"
+  },
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  }
+}

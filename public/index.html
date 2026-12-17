@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101318">
+  <meta name="description" content="A clean, open-access email studio powered by Resend.">
+  <title>Dispatch — Email studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="app-shell" class="app-shell">
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#dashboard" aria-label="Dispatch home">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><strong>dispatch<span class="brand-period">.</span></strong><small>EMAIL STUDIO</small></div>
+      </a>
+      <div class="sidebar-caption">OPEN WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">⌂</span><span>Home</span><kbd>01</kbd></button>
+        <button class="nav-item" data-view="compose"><span class="nav-icon">↗</span><span>Compose</span><kbd>02</kbd></button>
+        <button class="nav-item" data-view="batch"><span class="nav-icon">▤</span><span>Batch send</span><kbd>03</kbd></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card"><div class="connection-top"><span class="connection-dot"></span><span>DELIVERY ENGINE</span><span class="connection-state" id="sidebar-api-state">CHECKING</span></div><p id="sidebar-api-copy">Checking server readiness…</p></div>
+        <div class="sidebar-meta"><span>OPEN ACCESS</span><span>V2.0.0</span></div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>DISPATCH</span><span class="crumb-slash">/</span><strong id="topbar-section">HOME</strong></div>
+        <div class="topbar-right"><span class="topbar-date" id="today-label"></span><span class="topbar-divider"></span><span class="public-pill">OPEN ACCESS</span></div>
+      </header>
+
+      <main class="content-area">
+        <section class="view active" id="view-dashboard">
+          <div class="public-hero">
+            <div class="public-hero-copy">
+              <p class="eyebrow">A BETTER WAY TO SEND <span class="eyebrow-line"></span></p>
+              <h1>Email,<br><em>without the noise.</em></h1>
+              <p class="page-subtitle">A focused email workspace for composing, previewing and sending test messages through Resend. No account. No sign-in.</p>
+              <div class="hero-actions">
+                <button class="button button-primary" data-go="compose"><span>Compose an email</span><span aria-hidden="true">↗</span></button>
+                <button class="button button-secondary" data-go="batch">Build a batch <span>→</span></button>
+              </div>
+              <div class="hero-signals"><span><i></i> NO SIGN-UP</span><span><i></i> SERVER-SIDE DELIVERY</span><span><i></i> RESPONSIVE BY DESIGN</span></div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="hero-art-orbit orbit-a"></div><div class="hero-art-orbit orbit-b"></div><div class="hero-art-orbit orbit-c"></div>
+              <div class="hero-envelope"><div class="envelope-top"></div><div class="envelope-flap"></div><div class="envelope-mark"><span></span><span></span><span></span></div><div class="envelope-line line-one"></div><div class="envelope-line line-two"></div></div>
+              <span class="art-label art-label-one">COMPOSE</span><span class="art-label art-label-two">TRANSMIT</span><span class="art-label art-label-three">DELIVER</span>
+            </div>
+          </div>
+
+          <div class="public-feature-grid">
+            <article class="public-feature-card"><span class="feature-index">01 / WRITE</span><div class="feature-icon">↗</div><h2>Compose with intent.</h2><p>Write HTML or plain text, see a live preview and schedule a message for later.</p><button class="text-link" data-go="compose">Open composer <span>→</span></button></article>
+            <article class="public-feature-card"><span class="feature-index">02 / MULTIPLY</span><div class="feature-icon">▤</div><h2>Send in batches.</h2><p>Prepare a small batch of messages with a clear JSON editor and pre-send checks.</p><button class="text-link" data-go="batch">Build a batch <span>→</span></button></article>
+            <article class="public-feature-card feature-card-dark"><span class="feature-index">03 / PROTECTED</span><div class="feature-icon">⌁</div><h2>Keys stay server-side.</h2><p>Your browser never receives the Resend API key. Server-side validation keeps delivery routed to the test inbox.</p><span class="feature-foot">POWERED BY RESEND API</span></article>
+          </div>
+
+          <section class="public-disclaimer"><span class="disclaimer-icon">i</span><div><strong>Open test workspace. Fixed recipient.</strong><p>This test version uses Resend's shared testing sender. Every message is routed to Resend’s <code>delivered@resend.dev</code> test address. This simulates a successful delivery event; it does not arrive in a real inbox. A verified sending domain is required before sending real email to Gmail or other addresses.</p></div></section>
+        </section>
+
+        <section class="view" id="view-compose">
+          <div class="page-heading"><p class="eyebrow">OUTBOUND / SINGLE MESSAGE <span class="eyebrow-line"></span></p><h1>Compose<span class="heading-period">.</span></h1><p class="page-subtitle">Build a considered message. Preview it, then send it through the configured Resend sender.</p></div>
+          <div class="compose-layout">
+            <form id="compose-form" class="panel compose-panel">
+              <div class="panel-heading form-panel-heading"><div><p class="eyebrow">MESSAGE DETAILS</p><h2>New email</h2></div><span class="secure-label"><span class="secure-dot"></span> SERVER-SIDE SEND</span></div>
+              <div class="form-grid">
+                <div class="field full-field"><label>SENDER IDENTITY</label><div class="sender-lock"><span class="sender-lock-icon">✓</span><span id="sender-display">Loading test sender…</span><small>FIXED BY SITE</small></div><small>Resend shared testing sender. It is fixed by the server.</small></div>
+                <div class="field full-field"><label>TO · RESEND TEST SIMULATOR</label><div class="sender-lock"><span class="sender-lock-icon">✓</span><span id="recipient-display">Loading test inbox…</span><small>FIXED FOR TESTING</small></div><input id="to-input" type="hidden" value="delivered@resend.dev"><small>This is Resend's simulator address. It does not deliver to a real inbox.</small></div>
+                <div class="field full-field"><label for="subject-input">SUBJECT <span class="required-mark">*</span></label><input id="subject-input" required maxlength="180" placeholder="A clear subject line"></div>
+                <div class="field full-field"><div class="field-label-row"><label for="html-input">HTML CONTENT</label><span class="field-hint">HTML</span></div><textarea id="html-input" class="code-textarea" rows="9" maxlength="60000" placeholder="<h1>Hello there</h1>\n<p>Your message starts here.</p>"></textarea><small>Use clean, email-safe HTML. Scripts and attachments are not accepted.</small></div>
+                <div class="field full-field"><label for="text-input">PLAIN TEXT FALLBACK</label><textarea id="text-input" rows="4" maxlength="20000" placeholder="Optional plain-text version of your message."></textarea></div>
+                <div class="field full-field schedule-field"><label class="check-row"><input id="schedule-toggle" type="checkbox"><span class="fake-check"></span><span><strong>Schedule this email</strong><small>Choose a future date and time, up to 30 days ahead.</small></span></label><div id="schedule-control" class="schedule-control" hidden><label for="schedule-input">SEND AT · YOUR LOCAL TIME</label><input id="schedule-input" type="datetime-local"></div></div>
+              </div>
+              <div class="form-actions"><span class="form-assurance"><span>⌁</span> Test delivery · fixed recipient.</span><button class="button button-primary" type="submit" id="send-button"><span>Send email</span><span>↗</span></button></div>
+              <p id="compose-feedback" class="inline-feedback" role="status"></p>
+            </form>
+            <aside class="compose-aside"><div class="preview-card"><div class="preview-top"><span>MESSAGE PREVIEW</span><span class="preview-live">LIVE</span></div><div class="preview-window"><div class="preview-browser"><i></i><i></i><i></i><span>EMAIL PREVIEW</span></div><div class="preview-mail"><div class="preview-logo">D<span>.</span></div><p class="preview-subject" id="preview-subject">Your subject line</p><p class="preview-to" id="preview-to">recipient@example.com</p><div class="preview-divider"></div><iframe class="preview-body" id="email-preview-frame" sandbox="" title="Email HTML preview" srcdoc="&lt;h3&gt;Your message starts here.&lt;/h3&gt;&lt;p&gt;Write your email in the editor to see a basic preview.&lt;/p&gt;"></iframe><div class="preview-footer">SENT WITH CARE · DISPATCH</div></div></div><p class="preview-note">Preview is an approximation. Email clients may render HTML differently.</p></div><div class="aside-note"><span class="aside-note-icon">i</span><div><strong>Before you send</strong><p>This test build only delivers to the Resend account inbox. Do not add confidential information.</p></div></div></aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-batch">
+          <div class="page-heading"><p class="eyebrow">OUTBOUND / MULTI-MESSAGE <span class="eyebrow-line"></span></p><h1>Batch send<span class="heading-period">.</span></h1><p class="page-subtitle">Send up to 4 individually defined test messages in a single request. The sender and recipient are fixed by the server.</p></div>
+          <div class="batch-layout">
+            <section class="panel batch-panel"><div class="panel-heading"><div><p class="eyebrow">JSON PAYLOAD</p><h2>Message array</h2></div><span class="limit-chip">1–4 TEST MESSAGES</span></div><p class="section-description">Each object requires a subject and HTML or text content. All messages are routed to the configured test inbox; do not include a <code>from</code> or <code>to</code> property.</p><textarea id="batch-json" class="batch-editor" spellcheck="false" rows="18" aria-label="Batch JSON payload" placeholder='[
+  {
+    "subject": "A personal update",
+    "html": "<p>Hello from Dispatch.</p>"
+  }
+]'></textarea><div class="batch-toolbar"><span id="batch-count">0 messages detected</span><button id="format-json" class="text-link" type="button">Format JSON ↗</button></div><div class="form-actions"><span class="form-assurance">Every message goes to Resend's test simulator.</span><button class="button button-primary" id="batch-send-button" type="button"><span>Send batch</span><span>↗</span></button></div><p id="batch-feedback" class="inline-feedback" role="status"></p></section>
+            <aside class="batch-aside"><div class="info-card"><span class="info-number">01</span><h3>One request</h3><p>Dispatch forwards up to 4 message objects to Resend in one batch API call.</p></div><div class="info-card"><span class="info-number">02</span><h3>Separate deliveries</h3><p>Each message has its own subject and HTML or text. All are routed to the test inbox.</p></div><div class="info-card info-card-warning"><span class="info-number">!</span><h3>Review before sending</h3><p>Batch sends are real deliveries through the shared sending account. Confirm every address.</p></div></aside>
+          </div>
+        </section>
+      </main>
+      <footer class="app-footer"><span>DISPATCH <i>·</i> OPEN EMAIL STUDIO</span><span>MESSAGES MOVE. DETAILS MATTER.</span></footer>
+    </div>
+  </div>
+
+  <div class="setup-notice" id="setup-notice"><p id="setup-feedback" role="status">Checking Resend connection…</p></div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
