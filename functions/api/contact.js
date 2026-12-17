@@ -1,9 +1,8 @@
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const OWNER_EMAIL = "koirala57111@gmail.com";
 const SENDER = "Resend Patch <onboarding@resend.dev>";
-// This is the alias requested when the Resend Patch inbox template was created.
-// Resend accepts a published template alias in template.id.
-const TEMPLATE_ID = "resend-patch-inbox-notification";
+// Published Resend template ID returned by the template setup script.
+const TEMPLATE_ID = "326e09df-b67f-49b3-8b2b-ac0ced843c5f";
 const MAX_BODY_BYTES = 12_000;
 // Resend template string variables are limited to 2,000 characters. The
 // rendered/escaped message is checked separately before sending.

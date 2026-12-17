@@ -1,14 +1,16 @@
-# Resend Patch 4.1.0
+# Resend Patch 4.2.0
 
 A public contact form hosted on Cloudflare Pages. Visitors enter their email, an optional subject, and a plain-text message. Messages are delivered to `koirala57111@gmail.com` using your **published Resend email template**. The visitor email is set as `reply_to`.
 
 ## Resend template integration
 
-The Pages Function sends the email with Resend's `template` request field. It no longer generates the message's email design inline. The code references this published template alias:
+The Pages Function sends the email with Resend's `template` request field. It no longer generates the message's email design inline. The code references the actual published Resend template ID returned by your setup script:
 
 ```text
-resend-patch-inbox-notification
+326e09df-b67f-49b3-8b2b-ac0ced843c5f
 ```
+
+The template alias in Resend is `resend-patch-inbox-notification`. The backend uses the immutable template ID above to avoid ambiguity.
 
 The template must be **published**, not left as a draft. Its HTML must use these exact variables (triple braces):
 
@@ -34,11 +36,13 @@ The Function sets these fields on every request:
 - To: `koirala57111@gmail.com` (fixed server-side)
 - Reply-To: the visitor's validated email
 - Subject: the visitor's subject, or `New message through Resend Patch` if blank
-- Template: `resend-patch-inbox-notification`
+- Template ID: `326e09df-b67f-49b3-8b2b-ac0ced843c5f`
 
 The server overrides the sender and subject defaults in the template request but uses your published template for the actual email body and layout.
 
 ## Deploy
+
+The published template ID is already configured in `functions/api/contact.js`; no extra Cloudflare variable is needed for it.
 
 1. Upload the contents of this folder to the root of your GitHub repository.
 2. Connect the repository to Cloudflare Pages.
@@ -51,7 +55,7 @@ No additional Cloudflare environment variable is required for the template alias
 
 ## If the template is not found
 
-The website will display a specific message if Resend returns a template-not-found response. Open Resend → Templates and check the template alias. It must be exactly `resend-patch-inbox-notification`. Publish the template after editing it. If you chose a different alias, update `TEMPLATE_ID` near the top of `functions/api/contact.js` to that exact alias and redeploy.
+The website will display a specific message if Resend returns a template-not-found response. Open Resend → Templates and confirm that the template with alias `resend-patch-inbox-notification` is published and has ID `326e09df-b67f-49b3-8b2b-ac0ced843c5f`. If you recreated the template and Resend gave it a different ID, update `TEMPLATE_ID` near the top of `functions/api/contact.js` and redeploy.
 
 ## Security and abuse protection
 
