@@ -1,12 +1,13 @@
 {
   "name": "resend-patch",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "type": "module",
-  "description": "A minimal contact form delivered through Resend on Cloudflare Pages",
+  "description": "A refined, responsive public contact form delivered through Resend on Cloudflare Pages",
   "scripts": {
     "dev": "wrangler pages dev public",
-    "deploy": "wrangler pages deploy public"
+    "deploy": "wrangler pages deploy public",
+    "check": "node --check public/app.js && node --check functions/api/contact.js"
   },
   "devDependencies": {
     "wrangler": "^4.45.0"

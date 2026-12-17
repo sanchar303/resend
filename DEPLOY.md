@@ -1,17 +1,17 @@
 # Resend Patch
 
-A simple, public contact form hosted on Cloudflare Pages. Visitors enter their email address, an optional subject, and a message. The server sends the message to `koirala57111@gmail.com`; the visitor's address is set as `reply_to`, so you can reply directly.
+A simple, public contact form hosted on Cloudflare Pages. Visitors enter their email address, an optional subject, and a plain-text message. The server sends the message to `koirala57111@gmail.com`, with the visitor's email set as `reply_to` so you can reply directly.
 
 ## Email behavior
 
 - Fixed sender: `Resend Patch <onboarding@resend.dev>`
 - Fixed recipient: `koirala57111@gmail.com`
-- Visitor email: used as `reply_to`, not as the actual `from` address
+- Visitor email: used as `reply_to`, not forged as the sender
 - Subject: optional; a default subject is used when blank
-- Message: plain text input, formatted into an HTML email by the server
-- The Resend API key is only read by the Cloudflare Pages Function and is never sent to the browser.
+- Message: plain text in the form; the server formats it as an HTML email
+- The API key is only read by the Cloudflare Pages Function and is never sent to the browser
 
-The Resend shared testing sender can only deliver to the email address associated with your Resend account. This setup will work only when `koirala57111@gmail.com` is the email address on that Resend account. To receive messages at another address or use a custom sender, verify a domain you control in Resend and update the server constants in `functions/api/contact.js`.
+The Resend shared testing sender can only deliver to the email address registered to your Resend account. For this test setup, the Resend account itself must use `koirala57111@gmail.com`. To send to other recipients, verify a domain you control in Resend and use a sender on that domain.
 
 ## GitHub and Cloudflare Pages
 
@@ -22,13 +22,33 @@ The Resend shared testing sender can only deliver to the email address associate
    - Root directory: `/`
    - Build command: leave blank
    - Build output directory: `public`
-4. After the first deployment, open the Pages project settings and add one encrypted secret:
-   - Type: **Secret**
+4. Open the Pages project → **Settings → Variables and Secrets**.
+5. Add a Production secret:
+   - Type: **Secret / Encrypt**
    - Name: `RESEND_API_KEY`
-   - Value: a newly generated Resend **Sending Access** key
-5. Save and trigger a new deployment.
+   - Value: paste a current, active Resend Sending Access key
+6. Save and trigger a new deployment. Cloudflare applies variable changes to Pages Functions on the next deployment.
 
-No domain, Turnstile widget, sender variable, admin account, login, or session secret is required for this test setup.
+No custom domain, Turnstile widget, sender variable, admin account, login, or session secret is required for this testing version.
+
+## Troubleshooting `401 — API key is invalid`
+
+This response comes from Resend, not the browser form. It means Resend did not accept the credential used by the Function. Check all of the following:
+
+- In Resend, open **API Keys** and create a new **Sending Access** key if the previous key was deleted, revoked, inactive, or exposed.
+- In Cloudflare, edit the **Production** environment secret for the Pages project that serves the live site.
+- The secret name must be exactly `RESEND_API_KEY` (case-sensitive).
+- The secret value must be only the key beginning with `re_`. Do not include `Bearer`, quotation marks, spaces, or the variable name.
+- Save the secret and trigger a fresh production deployment. A saved secret does not update a deployment that is already running.
+- Make sure you are changing the same Cloudflare Pages project and production environment used by the website URL.
+
+The Function trims surrounding whitespace and tolerates an accidental `Bearer ` prefix or matching outer quotes, but the stored value should still be the plain API key.
+
+The example file `.dev.vars.example` contains a placeholder, not a working key. Copy it to `.dev.vars` only for local testing and place a local key there. Never commit `.dev.vars` or a real key to GitHub. If a real key was ever committed, deleting it from the latest commit is not enough; revoke it in Resend and replace it.
+
+## Other Resend testing restriction
+
+A `403` message about testing emails means the `onboarding@resend.dev` sender can only deliver to the email address registered to the Resend account. Confirm that account email is `koirala57111@gmail.com`. Sending to other recipients requires a verified sender domain.
 
 ## Local development (optional)
 
@@ -39,7 +59,7 @@ npm install
 copy .dev.vars.example .dev.vars
 ```
 
-Put a Resend Sending Access key in `.dev.vars`, then run:
+Edit `.dev.vars` locally and run:
 
 ```bash
 npm run dev
@@ -47,6 +67,6 @@ npm run dev
 
 Never commit `.dev.vars` to GitHub.
 
-## Public form protection
+## Abuse protection
 
-The endpoint checks same-origin requests, validates input, includes a hidden bot-trap field, and applies a best-effort per-IP limit of three messages per ten minutes per running isolate. This in-memory limit is not globally consistent across Cloudflare isolates. Before promoting the form or sharing it widely, configure a Cloudflare WAF rate-limiting rule for `POST /api/contact`.
+The endpoint checks same-origin requests, validates input, includes a hidden honeypot field, and applies a best-effort per-isolate limit of three messages per ten minutes. This in-memory limit is not globally consistent across Cloudflare isolates. Add a Cloudflare WAF rate-limiting rule for `POST /api/contact` before sharing the public form widely.

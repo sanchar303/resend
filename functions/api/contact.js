@@ -6,20 +6,21 @@ const MAX_MESSAGE_CHARS = 6_000;
 const MAX_SUBJECT_CHARS = 160;
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
-// Best-effort per-isolate throttling. Cloudflare may run multiple isolates,
-// so add a Cloudflare WAF rate-limit rule before making this a high-traffic form.
+// Best-effort per-isolate throttling. For public production use, also add
+// a Cloudflare WAF rate-limit rule for POST /api/contact.
 const buckets = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_SENDS = 3;
 
-function json(data, status = 200) {
+function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store, max-age=0",
       "x-content-type-options": "nosniff",
-      "referrer-policy": "same-origin"
+      "referrer-policy": "same-origin",
+      ...extraHeaders
     }
   });
 }
@@ -34,6 +35,17 @@ function isSameOrigin(request) {
   } catch {
     return false;
   }
+}
+
+function getApiKey(rawValue) {
+  let key = typeof rawValue === "string" ? rawValue.trim() : "";
+
+  // Recover from common copy/paste mistakes without ever exposing the key.
+  key = key.replace(/^Bearer\s+/i, "").trim();
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
+    key = key.slice(1, -1).trim();
+  }
+  return key;
 }
 
 function allowRequest(request) {
@@ -61,8 +73,12 @@ function allowRequest(request) {
 async function readBody(request) {
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_BODY_BYTES) throw new Error("Your message is too large.");
+
   const raw = await request.text();
-  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) throw new Error("Your message is too large.");
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+    throw new Error("Your message is too large.");
+  }
+
   try {
     return raw ? JSON.parse(raw) : {};
   } catch {
@@ -85,7 +101,6 @@ function validate(body) {
     throw new Error("Please complete the form and try again.");
   }
 
-  // Hidden honeypot field. Human visitors leave this empty.
   if (typeof body.website === "string" && body.website.trim()) {
     return { spam: true };
   }
@@ -109,15 +124,14 @@ function validate(body) {
   const safeEmail = escapeHtml(email);
   const safeMessage = escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>");
   const text = `New message from Resend Patch\n\nFrom: ${email}\n\n${message}`;
-  const html = `<!doctype html><html><body style="margin:0;padding:32px 18px;background:#f4f5f6;font-family:Arial,Helvetica,sans-serif;color:#202a35"><div style="max-width:640px;margin:0 auto;padding:28px;background:#ffffff;border:1px solid #e3e6e9;border-radius:12px"><p style="margin:0 0 22px;font-size:12px;letter-spacing:1.5px;font-weight:700;color:#697482">RESEND PATCH</p><p style="margin:0 0 8px;font-size:13px;color:#707b87">FROM</p><p style="margin:0 0 24px;font-size:15px"><a href="mailto:${safeEmail}" style="color:#24364a;text-decoration:underline">${safeEmail}</a></p><div style="height:1px;background:#e8ebee;margin:0 0 22px"></div><div style="font-size:15px;line-height:1.75;overflow-wrap:anywhere">${safeMessage}</div></div></body></html>`;
+  const html = `<!doctype html><html><body style="margin:0;padding:32px 18px;background:#eef1f4;font-family:Arial,Helvetica,sans-serif;color:#192633"><div style="max-width:640px;margin:0 auto;padding:30px;background:#ffffff;border:1px solid #dce2e7;border-radius:12px"><p style="margin:0 0 24px;font-size:14px;font-weight:700;letter-spacing:1px;color:#26394b">RESEND PATCH</p><p style="margin:0 0 7px;font-size:13px;color:#5d6b79">FROM</p><p style="margin:0 0 24px;font-size:16px"><a href="mailto:${safeEmail}" style="color:#26394b;text-decoration:underline">${safeEmail}</a></p><div style="height:1px;background:#e3e8ec;margin:0 0 24px"></div><div style="font-size:16px;line-height:1.75;overflow-wrap:anywhere">${safeMessage}</div></div></body></html>`;
 
   return {
-    email,
-    subject,
+    spam: false,
     payload: {
       from: SENDER,
       to: [OWNER_EMAIL],
-      reply_to: [email],
+      reply_to: email,
       subject,
       text,
       html
@@ -125,9 +139,40 @@ function validate(body) {
   };
 }
 
+function explainResendError(status, result) {
+  const providerMessage = typeof result?.message === "string" ? result.message : "";
+  const providerName = typeof result?.name === "string" ? result.name : "";
+  const combined = `${providerName} ${providerMessage}`.toLowerCase();
+
+  if (status === 401 || combined.includes("api key is invalid") || combined.includes("missing api key")) {
+    return "Resend rejected the API key. In Cloudflare Pages, open Settings → Variables and Secrets. Check that the Production secret is named exactly RESEND_API_KEY and contains a current, active key copied from Resend. Paste only the key beginning with re_ — do not include Bearer or extra text — then save and redeploy.";
+  }
+
+  if (status === 403 && (combined.includes("testing emails to your own email") || combined.includes("verify a domain"))) {
+    return "Resend's testing sender can only send to the email address registered to your Resend account. Make sure your Resend account uses koirala57111@gmail.com. Sending to other inboxes requires a verified sending domain.";
+  }
+
+  if (status === 403 && combined.includes("domain is not verified")) {
+    return "Resend requires a verified sending domain for this sender. Check the sender domain in your Resend dashboard.";
+  }
+
+  if (status === 429) {
+    return "Resend is receiving requests too quickly. Please wait a moment and try again.";
+  }
+
+  return providerMessage || "Resend could not accept this message. Please check your Resend account and try again.";
+}
+
 export async function onRequestPost({ request, env }) {
-  if (!isSameOrigin(request)) return json({ error: "This request could not be verified. Refresh the page and try again." }, 403);
-  if (!env.RESEND_API_KEY) return json({ error: "Email delivery is not configured yet. Please try again later." }, 503);
+  if (!isSameOrigin(request)) {
+    return json({ error: "This request could not be verified. Refresh the page and try again." }, 403);
+  }
+
+  const apiKey = getApiKey(env.RESEND_API_KEY);
+  if (!apiKey) {
+    return json({ error: "Email delivery is not configured. Add the RESEND_API_KEY secret in Cloudflare Pages and redeploy." }, 503);
+  }
+
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return json({ error: "Please submit the form normally." }, 415);
   }
@@ -146,19 +191,20 @@ export async function onRequestPost({ request, env }) {
     return json({ error: error.message }, 400);
   }
 
-  // Reply quietly to likely automated honeypot submissions.
   if (validated.spam) return json({ success: true });
 
   const rate = allowRequest(request);
   if (!rate.allowed) {
-    return json({ error: "Please wait a few minutes before sending another message." }, 429);
+    return json({ error: "Please wait a few minutes before sending another message." }, 429, {
+      "retry-after": String(rate.retryAfter)
+    });
   }
 
   try {
     const upstream = await fetch(RESEND_ENDPOINT, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        authorization: `Bearer ${apiKey}`,
         "content-type": "application/json",
         accept: "application/json"
       },
@@ -174,8 +220,9 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (!upstream.ok) {
-      const upstreamMessage = typeof result.message === "string" ? result.message : "Email service rejected the message.";
-      return json({ error: upstreamMessage }, upstream.status >= 500 ? 502 : upstream.status);
+      const friendlyError = explainResendError(upstream.status, result);
+      const responseStatus = upstream.status === 401 ? 502 : (upstream.status >= 500 ? 502 : upstream.status);
+      return json({ error: friendlyError, code: upstream.status === 401 ? "RESEND_AUTH_FAILED" : "RESEND_SEND_FAILED" }, responseStatus);
     }
 
     return json({ success: true, id: result.id || null });

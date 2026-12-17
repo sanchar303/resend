@@ -1,4 +1,6 @@
 (() => {
+  "use strict";
+
   const form = document.querySelector("#contact-form");
   const emailInput = document.querySelector("#email");
   const subjectInput = document.querySelector("#subject");
@@ -11,10 +13,18 @@
   function setStatus(message, type = "") {
     status.textContent = message;
     status.className = `form-status${type ? ` ${type}` : ""}`;
+    status.setAttribute("role", type === "error" ? "alert" : "status");
   }
 
   function validEmail(value) {
     return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
+  }
+
+  function setSending(sending) {
+    button.disabled = sending;
+    button.classList.toggle("is-loading", sending);
+    buttonLabel.textContent = sending ? "Sending…" : "Send message";
+    form.setAttribute("aria-busy", String(sending));
   }
 
   form.addEventListener("submit", async (event) => {
@@ -37,19 +47,17 @@
     }
     if (message.length > 6000) {
       messageInput.focus();
-      setStatus("Your message is too long.", "error");
+      setStatus("Your message is too long. Please keep it under 6,000 characters.", "error");
       return;
     }
 
-    button.disabled = true;
-    button.classList.add("is-loading");
-    buttonLabel.textContent = "Sending…";
+    setSending(true);
     setStatus("");
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({
           email,
           subject,
@@ -66,11 +74,9 @@
       form.reset();
       setStatus("Your message has been sent.", "success");
     } catch (error) {
-      setStatus(error.message || "Something went wrong. Please try again.", "error");
+      setStatus(error instanceof Error ? error.message : "Something went wrong. Please try again.", "error");
     } finally {
-      button.disabled = false;
-      button.classList.remove("is-loading");
-      buttonLabel.textContent = "Send message";
+      setSending(false);
     }
   });
 })();

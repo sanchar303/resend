@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f4f5">
-  <meta name="description" content="Send a message through Resend Patch.">
+  <meta name="theme-color" content="#eef1f4">
+  <meta name="description" content="Send a message to Resend Patch.">
   <title>Resend Patch</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="stylesheet" href="/styles.css">
@@ -13,13 +13,13 @@
 <body>
   <main class="page-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Resend Patch home">
+      <a class="brand" href="/" aria-label="Resend Patch">
         <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="38" height="38" rx="11" fill="#243447"/>
-            <path d="M10 14.5L20 22L30 14.5" stroke="#F5F6F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M11 14.5V26H29V14.5" stroke="#F5F6F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M24.5 25.5L29.5 30.5" stroke="#D3A66C" stroke-width="2.4" stroke-linecap="round"/>
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="1" width="42" height="42" rx="12" fill="#26394B"/>
+            <path d="M10.5 15.5H33.5V29.5H10.5V15.5Z" stroke="#F7F8F9" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M11.5 16.5L22 24.3L32.5 16.5" stroke="#F7F8F9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28.5 29.5L33.5 34.5" stroke="#C79B68" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         </span>
         <span class="brand-name">RESEND PATCH</span>
@@ -32,42 +32,43 @@
       </div>
 
       <form id="contact-form" class="contact-card" novalidate>
-        <div class="field">
-          <label for="email">Your email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            inputmode="email"
-            autocomplete="email"
-            maxlength="254"
-            placeholder="you@example.com"
-            required
-          >
-          <p class="field-help">Replies will go to this address.</p>
-        </div>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="email">Your email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              maxlength="254"
+              placeholder="you@example.com"
+              required
+            >
+          </div>
 
-        <div class="field">
-          <label for="subject">Subject <span class="optional">(optional)</span></label>
-          <input
-            id="subject"
-            name="subject"
-            type="text"
-            maxlength="160"
-            placeholder="What is this about?"
-          >
-        </div>
+          <div class="field">
+            <label for="subject">Subject <span class="optional">(optional)</span></label>
+            <input
+              id="subject"
+              name="subject"
+              type="text"
+              maxlength="160"
+              placeholder="What is this about?"
+            >
+          </div>
 
-        <div class="field message-field">
-          <label for="message">Message</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="8"
-            maxlength="6000"
-            placeholder="Write your message here..."
-            required
-          ></textarea>
+          <div class="field message-field">
+            <label for="message">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="9"
+              maxlength="6000"
+              placeholder="Write your message..."
+              required
+            ></textarea>
+          </div>
         </div>
 
         <div class="honeypot" aria-hidden="true">
@@ -79,14 +80,14 @@
           <button id="send-button" class="send-button" type="submit">
             <span class="button-label">Send message</span>
             <svg viewBox="0 0 20 20" aria-hidden="true" fill="none">
-              <path d="M3.5 10H16M10.5 4.5L16 10L10.5 15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M3.5 10H16M10.5 4.5L16 10L10.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </div>
+
         <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
     </section>
-
   </main>
 </body>
 </html>
