@@ -1,6 +1,10 @@
-# Resend Patch
+# Resend Patch 4.0.0
 
-A simple, public contact form hosted on Cloudflare Pages. Visitors enter their email address, an optional subject, and a plain-text message. The server sends the message to `koirala57111@gmail.com`, with the visitor's email set as `reply_to` so you can reply directly.
+A redesigned, responsive public contact form hosted on Cloudflare Pages. Visitors enter their email address, an optional subject, and a plain-text message. The server sends the message to `koirala57111@gmail.com`, with the visitor's email set as `reply_to` so you can reply directly.
+
+## Interface update
+
+Version 4.0.0 refreshes the entire public interface with a responsive two-column desktop layout, a compact mobile layout, higher-contrast controls, clearer focus and validation states, a message character counter, an accessible sending state, and a custom Resend Patch icon. The three-field form and `/api/contact` delivery contract remain unchanged.
 
 ## Email behavior
 
@@ -44,28 +48,11 @@ This response comes from Resend, not the browser form. It means Resend did not a
 
 The Function trims surrounding whitespace and tolerates an accidental `Bearer ` prefix or matching outer quotes, but the stored value should still be the plain API key.
 
-The example file `.dev.vars.example` contains a placeholder, not a working key. Copy it to `.dev.vars` only for local testing and place a local key there. Never commit `.dev.vars` or a real key to GitHub. If a real key was ever committed, deleting it from the latest commit is not enough; revoke it in Resend and replace it.
+This repository does not need a `.dev.vars.example` file for GitHub-to-Cloudflare deployment. The live site reads `RESEND_API_KEY` from the Cloudflare Pages Production secret. Never commit `.dev.vars` or a real API key to GitHub. If a real key was ever committed, revoke it in Resend and replace it.
 
 ## Other Resend testing restriction
 
 A `403` message about testing emails means the `onboarding@resend.dev` sender can only deliver to the email address registered to the Resend account. Confirm that account email is `koirala57111@gmail.com`. Sending to other recipients requires a verified sender domain.
-
-## Local development (optional)
-
-Requires Node.js 20+.
-
-```bash
-npm install
-copy .dev.vars.example .dev.vars
-```
-
-Edit `.dev.vars` locally and run:
-
-```bash
-npm run dev
-```
-
-Never commit `.dev.vars` to GitHub.
 
 ## Abuse protection
 
