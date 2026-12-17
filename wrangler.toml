@@ -1,3 +1,9 @@
 name = "resend-patch"
 compatibility_date = "2026-12-17"
 pages_build_output_dir = "./public"
+
+# Non-secret Cloudflare Access settings.
+# These are safe to keep in GitHub and are consumed by the Pages Functions.
+[vars]
+CF_ACCESS_TEAM_DOMAIN = "koirala57111.cloudflareaccess.com"
+CF_ACCESS_AUD = "d3cca375c9ed36f11997e78a120655a8b423e3ecb5237248e321651e4740975a"

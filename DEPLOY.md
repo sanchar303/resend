@@ -1,4 +1,4 @@
-# Resend Patch 5.0.0 — Deployment
+# Resend Patch 5.0.2 — Deployment
 
 Resend Patch now contains two distinct experiences:
 
@@ -22,9 +22,16 @@ Upload the contents of this project folder to the root of your GitHub repository
 
 The repository includes Pages Functions under `functions/`. For a static site with Pages Functions, Cloudflare recommends `exit 0` as the build command so Pages Functions are included in the deployment.
 
-## 3. Configure Cloudflare Production secrets and variables
+## 3. Configure Cloudflare Production secrets
 
-Keep the existing secrets:
+The two non-secret Cloudflare Access values are already configured in `wrangler.toml` under `[vars]`:
+
+- `CF_ACCESS_TEAM_DOMAIN = "koirala57111.cloudflareaccess.com"`
+- `CF_ACCESS_AUD = "d3cca375c9ed36f11997e78a120655a8b423e3ecb5237248e321651e4740975a"`
+
+Because this project uses Wrangler configuration as its source of truth, do not add or edit these two plain-text variables in the Cloudflare dashboard. Commit changes to `wrangler.toml` and deploy through GitHub.
+
+Configure only the encrypted Production secrets in Cloudflare Pages. Keep the existing secrets:
 
 | Name | Type | Purpose |
 |---|---|---|
@@ -36,8 +43,6 @@ Add these management secrets:
 | Name | Type | Purpose |
 |---|---|---|
 | `RESEND_ADMIN_API_KEY` | Secret | A separate Resend Full Access key used only by the private management API |
-| `CF_ACCESS_TEAM_DOMAIN` | Variable | Your Cloudflare Access team domain, e.g. `your-team.cloudflareaccess.com` (no `https://`) |
-| `CF_ACCESS_AUD` | Variable | The Audience (AUD) tag from the Cloudflare Access application |
 
 Do not put any real key, signing secret, or Access token in GitHub. Never use a Sending Access key for `RESEND_ADMIN_API_KEY`; inbox and other management operations require Full Access.
 
@@ -83,7 +88,7 @@ After saving the Access app, test in a private/incognito browser:
 - `/api/admin/resend/emails` without a valid Access session returns 401.
 - A different email address is denied even if it obtains an Access session.
 
-Copy the Access application's AUD tag and your team domain into `CF_ACCESS_AUD` and `CF_ACCESS_TEAM_DOMAIN` in the Pages Production environment. The API function independently validates those values.
+The Access team domain and AUD tag supplied for this project are already stored in `wrangler.toml` under `[vars]`. The API function independently validates both values. If you ever recreate the Access application or change teams, update those two values in `wrangler.toml` and redeploy.
 
 ## 5. Deploy
 

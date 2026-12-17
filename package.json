@@ -1,7 +1,7 @@
 {
   "name": "resend-patch",
   "private": true,
-  "version": "5.0.1",
+  "version": "5.0.2",
   "type": "module",
   "description": "Public Resend contact form with private browser-based account management on Cloudflare Pages",
   "scripts": {

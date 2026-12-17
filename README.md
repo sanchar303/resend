@@ -1,4 +1,4 @@
-# Resend Patch 5.0.0
+# Resend Patch 5.0.2
 
 Resend Patch is a public contact form and a private browser-based Resend account workspace, hosted on Cloudflare Pages.
 
@@ -71,8 +71,7 @@ Configure these in Cloudflare Pages → Settings → Variables and Secrets. Neve
 | `RESEND_API_KEY` | Secret | Sending Access key used by the public message form |
 | `RESEND_ADMIN_API_KEY` | Secret | Separate Full Access key used only by the private management proxy |
 | `RESEND_WEBHOOK_SECRET` | Secret | Svix signing secret for incoming webhook verification |
-| `CF_ACCESS_TEAM_DOMAIN` | Variable | Cloudflare Access team domain, without `https://` |
-| `CF_ACCESS_AUD` | Variable | Access application's AUD tag |
+`CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are already defined as non-secret variables in `wrangler.toml` under `[vars]`. Do not add them as dashboard variables for this project.
 
 ## Access protection
 
