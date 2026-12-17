@@ -1,9 +1,9 @@
 {
   "name": "resend-patch",
   "private": true,
-  "version": "4.3.0",
+  "version": "4.4.0",
   "type": "module",
-  "description": "A public message form with a secure Resend webhook receiver and local webhook management tools on Cloudflare Pages",
+  "description": "Public Resend contact form, signed webhook receiver, and local webhook management utility for Cloudflare Pages",
   "scripts": {
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public",

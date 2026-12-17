@@ -199,11 +199,18 @@
           <div class="section-kicker">LOCAL MANAGEMENT</div>
           <h2>Manage your webhooks</h2>
           <p class="panel-description">Resend account operations require Full Access. Run the manager locally so the key stays on your computer and never reaches this public website.</p>
-          <a class="download-manager-button" href="/manage-resend-webhooks.ps1" download>
-            <span class="download-button-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.8v9.1m0 0 3.4-3.4M10 11.9 6.6 8.5M3.5 14.3v1.9c0 .6.5 1.1 1.1 1.1h10.8c.6 0 1.1-.5 1.1-1.1v-1.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span><strong>Download webhook manager</strong><small>PowerShell · Windows</small></span>
-            <svg class="download-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
+          <div class="manager-command-card">
+            <div class="manager-command-heading">
+              <span class="download-button-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5h12M4 10h8M4 14.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m13 12 3 2.5-3 2.5" stroke="#D6AD78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span><strong>Run the local webhook manager</strong><small>Windows PowerShell · stored in the repository's scripts folder</small></span>
+            </div>
+            <div class="manager-command-row">
+              <code id="manager-command">powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Manage-ResendWebhooks.ps1"</code>
+              <button type="button" id="copy-manager-command" class="copy-manager-command">Copy</button>
+            </div>
+          </div>
           <div class="manager-capabilities">
             <div><span class="capability-check">✓</span> Create and update endpoints</div>
             <div><span class="capability-check">✓</span> Enable, disable and delete webhooks</div>
@@ -219,7 +226,7 @@
         <div class="setup-number">01</div>
         <div class="setup-copy">
           <h2>Connect the endpoint</h2>
-          <p>Run the downloaded script and choose <strong>Set up this website</strong>. It creates or updates the Resend webhook and copies the signing secret for you.</p>
+          <p>From the repository root, run <code>scripts/Manage-ResendWebhooks.ps1</code> in PowerShell and choose <strong>Set up this website</strong>. It creates or updates the Resend webhook.</p>
         </div>
         <div class="setup-number">02</div>
         <div class="setup-copy">

@@ -1524,3 +1524,94 @@ h1 {
     gap: 7px;
   }
 }
+
+/* Local PowerShell manager command - no admin scripts are served publicly. */
+.manager-command-card {
+  margin-top: 3px;
+  padding: 13px;
+  border: 1px solid #d8e0e7;
+  border-radius: 10px;
+  background: #f7f9fb;
+}
+
+.manager-command-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.manager-command-heading > span:last-child {
+  min-width: 0;
+}
+
+.manager-command-heading strong,
+.manager-command-heading small {
+  display: block;
+}
+
+.manager-command-heading strong {
+  color: #243b52;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.manager-command-heading small {
+  margin-top: 3px;
+  color: #718194;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.manager-command-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.manager-command-row code {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  padding: 10px 11px;
+  overflow-wrap: anywhere;
+  border: 1px solid #dce3e9;
+  border-radius: 7px;
+  color: #29445f;
+  background: #fff;
+  font: 11px/1.55 Consolas, "Courier New", monospace;
+}
+
+.copy-manager-command {
+  flex: 0 0 auto;
+  min-width: 63px;
+  padding: 0 12px;
+  border: 1px solid #29445f;
+  border-radius: 7px;
+  color: #fff;
+  background: #20364c;
+  font: 700 11px/1 var(--font);
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.copy-manager-command:hover {
+  background: #29445f;
+  transform: translateY(-1px);
+}
+
+.copy-manager-command:focus-visible {
+  outline: 3px solid rgba(196, 154, 108, .42);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .manager-command-row {
+    flex-direction: column;
+  }
+
+  .copy-manager-command {
+    min-height: 42px;
+  }
+}

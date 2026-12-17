@@ -1,87 +1,101 @@
-# Resend Patch 4.3.0
+# Resend Patch 4.4.0 — Deployment
 
-Resend Patch is a public contact form hosted on Cloudflare Pages. Visitors enter an email address, optional subject, and plain-text message. Messages are delivered to `koirala57111@gmail.com` using the published Resend template. The visitor email is set as `reply_to`.
-
-## Existing email template
-
-The contact function uses the published Resend template ID:
+## Exact GitHub repository structure
 
 ```text
-326e09df-b67f-49b3-8b2b-ac0ced843c5f
+resend-patch/
+├── functions/
+│   └── api/
+│       ├── contact.js
+│       └── webhooks/
+│           ├── resend.js
+│           └── status.js
+├── public/
+│   ├── _headers
+│   ├── app.js
+│   ├── icon.svg
+│   ├── index.html
+│   ├── styles.css
+│   └── webhooks.js
+├── scripts/
+│   └── Manage-ResendWebhooks.ps1
+├── templates/
+│   └── inbox-notification.html
+├── .gitignore
+├── DEPLOY.md
+├── package.json
+├── README.md
+└── wrangler.toml
 ```
 
-The template alias is `resend-patch-inbox-notification`. Its variables are `SENDER_EMAIL`, `MESSAGE_SUBJECT`, and `MESSAGE_HTML`.
+**Important:** `scripts/Manage-ResendWebhooks.ps1` must remain outside `public/`. Do not copy it into `public/`. The previous duplicate `public/manage-resend-webhooks.ps1` has been removed. The Webhooks page now displays a copyable PowerShell command instead of linking to a publicly served script.
 
-## Webhooks section
+`templates/inbox-notification.html` is a source copy for version control. It is not part of the public build output. Your live template remains published in Resend.
 
-The site now includes a **Webhooks** navigation section. It displays the receiver endpoint, checks whether the webhook signing secret is configured, lists the subscribed email events, and provides the local PowerShell manager.
+## Cloudflare Pages settings
 
-The receiver endpoint is:
+- Framework preset: **None**
+- Build command: leave empty
+- Build output directory: `public`
+- Production branch: your GitHub production branch (usually `main`)
+
+## Required Production secrets
+
+Keep these in Cloudflare Pages → Settings → Variables and Secrets. Do not put them in GitHub.
+
+| Name | Purpose |
+|---|---|
+| `RESEND_API_KEY` | Resend Sending Access key for sending contact notifications |
+| `RESEND_WEBHOOK_SECRET` | Webhook signing secret (`whsec_...`) used to verify incoming Resend events |
+
+After changing or adding a secret, trigger a new production deployment.
+
+## Published email template
+
+The contact function uses the published Resend template:
+
+```text
+Name: Resend Patch - Inbox Notification
+Alias: resend-patch-inbox-notification
+ID: 326e09df-b67f-49b3-8b2b-ac0ced843c5f
+Status: published
+```
+
+Variables: `SENDER_EMAIL`, `MESSAGE_SUBJECT`, `MESSAGE_HTML`.
+
+The fixed recipient is `koirala57111@gmail.com`; the visitor's validated email is set as `reply_to`. The visitor's plain-text message is escaped on the server before being inserted into `MESSAGE_HTML`.
+
+## Webhook endpoint
+
+The receiver URL is generated from the active site origin:
 
 ```text
 https://resend-patch.pages.dev/api/webhooks/resend
 ```
 
-Change the base hostname if you deploy to a different Pages hostname or custom domain. The page derives the displayed endpoint from the active site origin.
+If your Pages hostname differs, use the hostname displayed in the Webhooks section.
 
-### What the webhook receiver does
+The receiver verifies the exact raw request body with `svix-id`, `svix-timestamp`, and `svix-signature`. Invalid, missing, or stale signatures are rejected. Accepted events receive HTTP 200 and only minimal event metadata is written to Cloudflare function logs; no event-history database is configured.
 
-- Accepts POST requests from Resend at `/api/webhooks/resend`.
-- Reads the exact raw request body before parsing JSON.
-- Verifies the `svix-id`, `svix-timestamp`, and `svix-signature` headers using the Resend signing secret and HMAC-SHA256.
-- Rejects missing, invalid, or stale signatures.
-- Acknowledges valid events with HTTP 200.
-- Writes a minimal event type / timestamp receipt to Cloudflare function logs. It does not log recipient addresses, subjects, message bodies, or raw event payloads.
-- Does not expose event payloads or webhook-management operations through the public website.
+## Local PowerShell manager
 
-Detailed event records, delivery attempts, and replay actions remain accessible through the Resend account and the local PowerShell manager. No private Resend API key is ever sent to the browser.
-
-### Configure the webhook
-
-1. Deploy the project to Cloudflare Pages.
-2. Open the site's **Webhooks** navigation section and copy the endpoint shown there.
-3. Download or run `scripts/Manage-ResendWebhooks.ps1` from a local Windows machine. It can create or update the webhook for this website.
-4. The script copies the signing secret to the clipboard after setup. In Cloudflare Pages → Settings → Variables and Secrets → Production, add an encrypted secret named `RESEND_WEBHOOK_SECRET` and paste the copied value.
-5. Redeploy the Pages project. Re-open the Webhooks section; the status should show **Configured**.
-
-The script prompts for a Resend Full Access API key through a secure input. It does not save the API key or signing secret to disk. It writes `scripts/resend-webhook-result.json` with only the webhook ID, endpoint, subscribed events, status, and update timestamp.
-
-To run from the project root in Windows PowerShell:
+The manager is part of the GitHub source tree but is not deployed as a public file. From the repository root on Windows, run:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Manage-ResendWebhooks.ps1"
 ```
 
-The script includes actions to:
+Choose **1. Set up this website** to create or update the Resend webhook. The script asks for a Resend Full Access key using secure input and copies the returned signing secret to the clipboard. The API key and signing secret are not written to files.
 
-- Create/update the site's webhook.
-- List and retrieve webhooks.
-- Update endpoint, subscribed events, and enabled/disabled status.
-- Rotate a webhook signing secret.
-- List webhook events and retrieve a specific event.
-- List delivery attempts and replay an event.
-- Delete a webhook after explicit confirmation.
+The script writes non-secret metadata to `scripts/resend-webhook-result.json`; `.gitignore` excludes it.
 
-Use a fresh Full Access key for the local manager. Do not put it in GitHub, website code, or Cloudflare Pages. The website's existing `RESEND_API_KEY` remains a separate Sending Access secret used only by the contact form.
+**Secret rotation warning:** if the endpoint already exists, choosing **Set up this website** updates the webhook and rotates its signing secret. Immediately replace the Cloudflare `RESEND_WEBHOOK_SECRET` with the newly copied value and redeploy. Do not run this setup action again unless you intend to rotate the secret.
 
-## Security architecture
+## Webhooks page
 
-The public Webhooks page intentionally does not expose Resend's Full Access Webhooks API. Anyone can visit this site, so exposing list/update/delete/rotate/replay routes would let visitors control your Resend account. Those operations run locally in PowerShell instead.
+The public Webhooks section shows the endpoint, receiver-secret configuration state, subscribed event types, and the local PowerShell command. It does not proxy Full Access API operations from the browser. Visitors cannot list, modify, delete, rotate, or replay your Resend webhooks.
 
-The webhook receiver uses only `RESEND_WEBHOOK_SECRET` to authenticate incoming Resend deliveries. The signing secret is not an API key and cannot manage your Resend account.
-
-## Deploy
-
-1. Replace the files in the GitHub repository with the contents of this project.
-2. Connect the repository to Cloudflare Pages.
-3. Use Framework preset **None**, no build command, and `public` as the build output directory.
-4. Keep the existing Production secret `RESEND_API_KEY` configured.
-5. To activate webhook receiving, add the Production secret `RESEND_WEBHOOK_SECRET` as described above.
-6. Trigger a new deployment after changing Cloudflare secrets.
-
-No KV, D1, Durable Object, or other storage binding is required. The project acknowledges verified events and keeps only minimal sanitized information in Cloudflare function logs; it does not maintain an event-history database.
-
-## Checks
+## Local checks
 
 ```bash
 npm run check
